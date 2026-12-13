@@ -1,0 +1,662 @@
+{
+  "meta": {
+    "source": "Offres fictives écrites pour ce projet : aucune ne correspond à un vrai poste",
+    "nombre_offres": 18,
+    "par_domaine": {
+      "data": 4,
+      "ia": 3,
+      "embarque": 4,
+      "software": 4,
+      "autre": 3
+    }
+  },
+  "offres": [
+    {
+      "id": "fictive-01",
+      "titre": "Alternance Data Analyst - Tableaux de bord",
+      "domaine": "data",
+      "entreprise": "Fictiva Énergie",
+      "secteur": "Production d'électricité",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "75013 Paris",
+      "types_contrat": [
+        "Apprentissage"
+      ],
+      "debut": "2027-09-06T00:00:00.000Z",
+      "duree_mois": 12,
+      "teletravail": "hybride",
+      "diplome": "Master, titre ingénieur, autres formations niveau (Bac+5)",
+      "description": "Au sein du pôle performance, vous suivez la production de parcs éoliens fictifs.\nMissions :\nNettoyer les données de production avec SQL et Python\nConstruire des tableaux de bord Power BI\nPrésenter vos analyses chaque mois aux équipes de maintenance\nDeux jours de télétravail par semaine. Rémunération : 1 350 € brut par mois.",
+      "competences_attendues": [
+        "SQL",
+        "Python",
+        "Power BI"
+      ],
+      "competences_a_acquerir": [
+        "Présentation de résultats"
+      ],
+      "conditions_acces": [
+        "Préparer un Bac+5 en data ou statistiques"
+      ],
+      "codes_rome": [
+        "M1419"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-01",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-02",
+      "titre": "Data Engineer en alternance",
+      "domaine": "data",
+      "entreprise": "Nuage Imaginaire",
+      "secteur": "Conseil en systèmes informatiques",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "69003 Lyon",
+      "types_contrat": [
+        "Apprentissage",
+        "Professionnalisation"
+      ],
+      "debut": "2027-09-01T00:00:00.000Z",
+      "duree_mois": 24,
+      "teletravail": "hybride",
+      "diplome": "Master, titre ingénieur, autres formations niveau (Bac+5)",
+      "description": "Vous rejoignez une équipe de six personnes qui construit une plateforme de données.\nMissions :\nDévelopper des flux de données avec Airflow et Spark\nModéliser les tables dans PostgreSQL\nAutomatiser les tests de qualité des données\nTrois jours de télétravail par semaine après la période d'intégration.",
+      "competences_attendues": [
+        "Python",
+        "SQL",
+        "Airflow",
+        "Spark"
+      ],
+      "competences_a_acquerir": [
+        "Architecture de données"
+      ],
+      "conditions_acces": [
+        "Anglais technique"
+      ],
+      "codes_rome": [
+        "M1811"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-02",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-03",
+      "titre": "Alternant Data Scientist - Prévision des ventes",
+      "domaine": "data",
+      "entreprise": "Épicerie Modèle",
+      "secteur": "Commerce de détail",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "59000 Lille",
+      "types_contrat": [
+        "Apprentissage"
+      ],
+      "debut": "2027-10-04T00:00:00.000Z",
+      "duree_mois": 12,
+      "teletravail": "sur site",
+      "diplome": "Master, titre ingénieur, autres formations niveau (Bac+5)",
+      "description": "Vous aidez l'enseigne à prévoir ses ventes de produits frais afin de réduire le gaspillage.\nMissions :\nPréparer les historiques de ventes avec pandas\nComparer des modèles de séries temporelles\nMesurer l'erreur de prévision par magasin\nPoste entièrement sur site.",
+      "competences_attendues": [
+        "Python",
+        "pandas",
+        "scikit-learn"
+      ],
+      "competences_a_acquerir": [
+        "Séries temporelles"
+      ],
+      "conditions_acces": [
+        "Bases solides en statistiques"
+      ],
+      "codes_rome": [
+        "M1405"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-03",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-04",
+      "titre": "Assistant Data Analyst en alternance",
+      "domaine": "data",
+      "entreprise": "Mutuelle Exemple",
+      "secteur": "Assurance",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "44000 Nantes",
+      "types_contrat": [
+        "Apprentissage",
+        "Professionnalisation"
+      ],
+      "debut": "2027-09-13T00:00:00.000Z",
+      "duree_mois": 12,
+      "teletravail": "hybride",
+      "diplome": "Licence, autres formations niveau (Bac+3)",
+      "description": "Vous rejoignez le service qualité des données.\nMissions :\nContrôler les fichiers reçus des partenaires\nProduire des rapports Excel et Power BI\nDocumenter les indicateurs\nUn jour de télétravail par semaine. Poste ouvert aux débutants.",
+      "competences_attendues": [
+        "Excel",
+        "SQL"
+      ],
+      "competences_a_acquerir": [
+        "Power BI"
+      ],
+      "conditions_acces": [
+        "Préparer un Bac+3"
+      ],
+      "codes_rome": [
+        "M1419"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-04",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-05",
+      "titre": "Alternance Ingénieur IA - Assistant documentaire",
+      "domaine": "ia",
+      "entreprise": "Labo Fictif IA",
+      "secteur": "Édition de logiciels",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "75011 Paris",
+      "types_contrat": [
+        "Apprentissage"
+      ],
+      "debut": "2027-09-06T00:00:00.000Z",
+      "duree_mois": 12,
+      "teletravail": "hybride",
+      "diplome": "Master, titre ingénieur, autres formations niveau (Bac+5)",
+      "description": "Vous participez à un assistant qui répond aux questions des salariés à partir de documents internes.\nMissions :\nConstruire une recherche par embeddings\nÉvaluer la qualité des réponses d'un LLM\nExposer le service avec FastAPI et Docker\nDeux jours de télétravail par semaine. Rémunération : 1 500 € brut par mois.",
+      "competences_attendues": [
+        "Python",
+        "FastAPI",
+        "Docker"
+      ],
+      "competences_a_acquerir": [
+        "Évaluation de LLM",
+        "RAG"
+      ],
+      "conditions_acces": [
+        "Préparer un diplôme d'ingénieur ou un master"
+      ],
+      "codes_rome": [
+        "M1889"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-05",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-06",
+      "titre": "Alternant Vision par ordinateur",
+      "domaine": "ia",
+      "entreprise": "Optique Inventée",
+      "secteur": "Fabrication d'instruments optiques",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "31000 Toulouse",
+      "types_contrat": [
+        "Apprentissage"
+      ],
+      "debut": "2027-09-01T00:00:00.000Z",
+      "duree_mois": 24,
+      "teletravail": "sur site",
+      "diplome": "Master, titre ingénieur, autres formations niveau (Bac+5)",
+      "description": "Vous développez un contrôle visuel automatique pour une ligne de production.\nMissions :\nAnnoter et préparer des images\nEntraîner des modèles de détection avec PyTorch\nMesurer la précision et le rappel sur des pièces défectueuses\nPrésence sur site nécessaire pour accéder à la ligne.",
+      "competences_attendues": [
+        "Python",
+        "PyTorch",
+        "OpenCV"
+      ],
+      "competences_a_acquerir": [
+        "Détection d'objets"
+      ],
+      "conditions_acces": [
+        "Anglais technique"
+      ],
+      "codes_rome": [
+        "M1889"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-06",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-07",
+      "titre": "Alternance NLP - Analyse d'avis clients",
+      "domaine": "ia",
+      "entreprise": "Agence Fictive du Voyage",
+      "secteur": "Agences de voyage",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "33000 Bordeaux",
+      "types_contrat": [
+        "Apprentissage",
+        "Professionnalisation"
+      ],
+      "debut": "2027-10-01T00:00:00.000Z",
+      "duree_mois": 12,
+      "teletravail": "à distance",
+      "diplome": "Master, titre ingénieur, autres formations niveau (Bac+5)",
+      "description": "Vous analysez des avis clients rédigés en français et en anglais.\nMissions :\nComparer plusieurs modèles de classification de texte\nRepérer les thèmes les plus fréquents\nRédiger une synthèse mensuelle\nPoste à distance, avec une journée sur place par mois.",
+      "competences_attendues": [
+        "Python",
+        "Transformers"
+      ],
+      "competences_a_acquerir": [
+        "Traitement du langage"
+      ],
+      "conditions_acces": [
+        "Bon niveau d'anglais"
+      ],
+      "codes_rome": [
+        "M1889"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-07",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-08",
+      "titre": "Alternant Ingénieur logiciel embarqué C",
+      "domaine": "embarque",
+      "entreprise": "Capteurs Imaginaires",
+      "secteur": "Fabrication de composants électroniques",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "38000 Grenoble",
+      "types_contrat": [
+        "Apprentissage"
+      ],
+      "debut": "2027-09-06T00:00:00.000Z",
+      "duree_mois": 12,
+      "teletravail": "sur site",
+      "diplome": "Master, titre ingénieur, autres formations niveau (Bac+5)",
+      "description": "Vous développez le logiciel d'un capteur de qualité de l'air.\nMissions :\nProgrammer en C sur microcontrôleur STM32\nUtiliser FreeRTOS pour gérer les tâches\nValider le fonctionnement à l'oscilloscope\nPoste sur site, au laboratoire.",
+      "competences_attendues": [
+        "C",
+        "STM32",
+        "FreeRTOS"
+      ],
+      "competences_a_acquerir": [
+        "Mesures électroniques"
+      ],
+      "conditions_acces": [
+        "Préparer un diplôme d'ingénieur en électronique ou systèmes embarqués"
+      ],
+      "codes_rome": [
+        "M1892"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-08",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-09",
+      "titre": "Alternance Linux embarqué",
+      "domaine": "embarque",
+      "entreprise": "Rail Fictif",
+      "secteur": "Construction ferroviaire",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "67000 Strasbourg",
+      "types_contrat": [
+        "Apprentissage"
+      ],
+      "debut": "2027-09-01T00:00:00.000Z",
+      "duree_mois": 24,
+      "teletravail": "hybride",
+      "diplome": "Master, titre ingénieur, autres formations niveau (Bac+5)",
+      "description": "Vous travaillez sur l'ordinateur de bord d'un train de démonstration.\nMissions :\nConstruire une image Linux avec Yocto\nÉcrire des pilotes simples en C\nAutomatiser les tests sur carte\nUn jour de télétravail par semaine. Rémunération : 1 400 € brut par mois.",
+      "competences_attendues": [
+        "Linux",
+        "C",
+        "Git"
+      ],
+      "competences_a_acquerir": [
+        "Yocto"
+      ],
+      "conditions_acces": [
+        "Anglais technique"
+      ],
+      "codes_rome": [
+        "M1892"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-09",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-10",
+      "titre": "Alternant Développeur systèmes embarqués automobile",
+      "domaine": "embarque",
+      "entreprise": "Auto Exemple",
+      "secteur": "Industrie automobile",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "78280 Guyancourt",
+      "types_contrat": [
+        "Apprentissage"
+      ],
+      "debut": "2027-09-13T00:00:00.000Z",
+      "duree_mois": 12,
+      "teletravail": "hybride",
+      "diplome": "Master, titre ingénieur, autres formations niveau (Bac+5)",
+      "description": "Vous participez au développement d'un calculateur d'aide à la conduite fictif.\nMissions :\nDévelopper en C++ des fonctions de communication CAN\nÉcrire des tests unitaires\nSuivre les anomalies avec l'équipe de validation\nUn jour de télétravail par semaine.",
+      "competences_attendues": [
+        "C++",
+        "Bus CAN"
+      ],
+      "competences_a_acquerir": [
+        "Tests logiciels"
+      ],
+      "conditions_acces": [
+        "Permis B apprécié"
+      ],
+      "codes_rome": [
+        "M1805"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-10",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-11",
+      "titre": "Alternance IA embarquée sur drone",
+      "domaine": "embarque",
+      "entreprise": "Drones Inventés",
+      "secteur": "Construction aéronautique",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "31400 Toulouse",
+      "types_contrat": [
+        "Apprentissage"
+      ],
+      "debut": "2027-10-04T00:00:00.000Z",
+      "duree_mois": 12,
+      "teletravail": "sur site",
+      "diplome": "Master, titre ingénieur, autres formations niveau (Bac+5)",
+      "description": "Vous adaptez des modèles de vision à une petite carte embarquée.\nMissions :\nRéduire la taille de modèles avec la quantification\nMesurer la latence et la consommation\nIntégrer le modèle en C++\nPoste sur site, avec des essais en extérieur.",
+      "competences_attendues": [
+        "C++",
+        "Python",
+        "TensorFlow Lite"
+      ],
+      "competences_a_acquerir": [
+        "Optimisation de modèles"
+      ],
+      "conditions_acces": [
+        "Notions d'électronique"
+      ],
+      "codes_rome": [
+        "M1873"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-11",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-12",
+      "titre": "Développeur Python backend en alternance",
+      "domaine": "software",
+      "entreprise": "Plateforme Démo",
+      "secteur": "Édition de logiciels",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "75009 Paris",
+      "types_contrat": [
+        "Apprentissage",
+        "Professionnalisation"
+      ],
+      "debut": "2027-09-06T00:00:00.000Z",
+      "duree_mois": 12,
+      "teletravail": "hybride",
+      "diplome": "Master, titre ingénieur, autres formations niveau (Bac+5)",
+      "description": "Vous développez l'API d'une application de réservation.\nMissions :\nCréer des routes avec FastAPI\nÉcrire des tests avec pytest\nParticiper aux revues de code\nTrois jours de télétravail par semaine. Rémunération : 1 450 € brut par mois.",
+      "competences_attendues": [
+        "Python",
+        "FastAPI",
+        "SQL"
+      ],
+      "competences_a_acquerir": [
+        "Tests automatisés"
+      ],
+      "conditions_acces": [
+        "Préparer un Bac+5 en informatique"
+      ],
+      "codes_rome": [
+        "M1805"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-12",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-13",
+      "titre": "Développeur web full stack en alternance",
+      "domaine": "software",
+      "entreprise": "Studio Fictif",
+      "secteur": "Programmation informatique",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "35000 Rennes",
+      "types_contrat": [
+        "Apprentissage",
+        "Professionnalisation"
+      ],
+      "debut": "2027-09-01T00:00:00.000Z",
+      "duree_mois": 12,
+      "teletravail": "hybride",
+      "diplome": "Licence, autres formations niveau (Bac+3)",
+      "description": "Vous rejoignez une équipe de quatre développeurs qui crée des sites pour des associations.\nMissions :\nDévelopper des interfaces avec React\nCréer des services avec Node.js\nAméliorer l'accessibilité des pages\nDeux jours de télétravail par semaine.",
+      "competences_attendues": [
+        "JavaScript",
+        "React",
+        "Node.js"
+      ],
+      "competences_a_acquerir": [
+        "Accessibilité web"
+      ],
+      "conditions_acces": [
+        "Préparer un Bac+3"
+      ],
+      "codes_rome": [
+        "M1805"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-13",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-14",
+      "titre": "Développeur Java en alternance",
+      "domaine": "software",
+      "entreprise": "Banque Imaginaire",
+      "secteur": "Activités bancaires",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "69002 Lyon",
+      "types_contrat": [
+        "Apprentissage"
+      ],
+      "debut": "2027-09-13T00:00:00.000Z",
+      "duree_mois": 24,
+      "teletravail": "hybride",
+      "diplome": "Master, titre ingénieur, autres formations niveau (Bac+5)",
+      "description": "Vous faites évoluer un outil interne de gestion des dossiers.\nMissions :\nDévelopper avec Java et Spring Boot\nCorriger les anomalies signalées\nAméliorer la couverture de tests\nDeux jours de télétravail par semaine.",
+      "competences_attendues": [
+        "Java",
+        "Spring Boot",
+        "SQL"
+      ],
+      "competences_a_acquerir": [
+        "Qualité logicielle"
+      ],
+      "conditions_acces": [
+        "Préparer un Bac+5 en informatique"
+      ],
+      "codes_rome": [
+        "M1805"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-14",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-15",
+      "titre": "Alternance Développeur mobile",
+      "domaine": "software",
+      "entreprise": "Santé Démo",
+      "secteur": "Édition de logiciels",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "13002 Marseille",
+      "types_contrat": [
+        "Professionnalisation"
+      ],
+      "debut": "2027-10-01T00:00:00.000Z",
+      "duree_mois": 12,
+      "teletravail": "à distance",
+      "diplome": "Licence, autres formations niveau (Bac+3)",
+      "description": "Vous développez une application fictive de suivi de rendez-vous.\nMissions :\nCréer des écrans avec Flutter\nConnecter l'application à une API REST\nPublier des versions de test\nPoste à distance, avec deux jours sur place par trimestre.",
+      "competences_attendues": [
+        "Dart",
+        "Flutter"
+      ],
+      "competences_a_acquerir": [
+        "Publication d'applications"
+      ],
+      "conditions_acces": [
+        "Contrat de professionnalisation uniquement"
+      ],
+      "codes_rome": [
+        "M1805"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-15",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-16",
+      "titre": "Alternance Assistant commercial B2B",
+      "domaine": "autre",
+      "entreprise": "Fournitures Fictives",
+      "secteur": "Commerce de gros",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "21000 Dijon",
+      "types_contrat": [
+        "Apprentissage"
+      ],
+      "debut": "2027-09-06T00:00:00.000Z",
+      "duree_mois": 12,
+      "teletravail": "sur site",
+      "diplome": "BTS, DUT, autres formations niveau (Bac+2)",
+      "description": "Vous accompagnez l'équipe commerciale auprès des clients professionnels.\nMissions :\nPréparer les devis\nRelancer les clients par téléphone\nMettre à jour le fichier clients\nPoste sur site.",
+      "competences_attendues": [
+        "Aisance à l'oral",
+        "Excel"
+      ],
+      "competences_a_acquerir": [
+        "Négociation"
+      ],
+      "conditions_acces": [
+        "Préparer un BTS NDRC ou MCO"
+      ],
+      "codes_rome": [
+        "D1410"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-16",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-17",
+      "titre": "Apprenti boulanger",
+      "domaine": "autre",
+      "entreprise": "Fournil Imaginaire",
+      "secteur": "Boulangerie et boulangerie-pâtisserie",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "63000 Clermont-Ferrand",
+      "types_contrat": [
+        "Apprentissage"
+      ],
+      "debut": "2027-09-01T00:00:00.000Z",
+      "duree_mois": 24,
+      "teletravail": "sur site",
+      "diplome": "CAP, BEP et équivalents",
+      "description": "Vous apprenez le métier aux côtés d'un artisan.\nMissions :\nPréparer les pâtes et façonner les pains\nSuivre la cuisson\nParticiper à la mise en rayon\nHoraires de nuit, du mardi au samedi.",
+      "competences_attendues": [
+        "Ponctualité"
+      ],
+      "competences_a_acquerir": [
+        "Fabrication du pain"
+      ],
+      "conditions_acces": [
+        "Préparer un CAP boulanger"
+      ],
+      "codes_rome": [
+        "D1102"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-17",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    },
+    {
+      "id": "fictive-18",
+      "titre": "Alternance Aide-soignant",
+      "domaine": "autre",
+      "entreprise": "Résidence Exemple",
+      "secteur": "Hébergement médicalisé pour personnes âgées",
+      "presentation_entreprise": "Entreprise fictive, créée pour la démonstration.",
+      "lieu": "34000 Montpellier",
+      "types_contrat": [
+        "Apprentissage"
+      ],
+      "debut": "2027-10-04T00:00:00.000Z",
+      "duree_mois": 12,
+      "teletravail": "sur site",
+      "diplome": "CAP, BEP et équivalents",
+      "description": "Vous accompagnez les résidents dans les gestes du quotidien.\nMissions :\nAider à la toilette et aux repas\nObserver et transmettre l'état de santé des résidents\nParticiper aux animations\nTravail un week-end sur deux.",
+      "competences_attendues": [
+        "Bienveillance",
+        "Écoute"
+      ],
+      "competences_a_acquerir": [
+        "Soins d'hygiène et de confort"
+      ],
+      "conditions_acces": [
+        "Préparer le diplôme d'État d'aide-soignant"
+      ],
+      "codes_rome": [
+        "J1501"
+      ],
+      "date_publication": "2026-12-01T09:00:00.000Z",
+      "date_expiration": null,
+      "url": "https://example.org/offres/fictive-18",
+      "source": "Offre fictive",
+      "publiee_par_une_ecole": false
+    }
+  ]
+}

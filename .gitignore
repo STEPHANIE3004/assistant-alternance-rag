@@ -1,0 +1,16 @@
+# Secrets : la clé API reste sur le poste
+.env
+.env.*
+!.env.example
+
+# Données reçues de l'API : jamais publiées (voir README, « Données et conformité »)
+/data/*
+!/data/exemple/
+/evaluation/questions.jsonl
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/

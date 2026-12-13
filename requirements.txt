@@ -1,0 +1,12 @@
+# Dépôt officiel des versions CPU de PyTorch (plus légères : pas de bibliothèques pour carte graphique)
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Collecte des offres
+httpx==0.29.0
+ijson==3.6.0  # lecture en flux de l'export (environ 800 Mo)
+python-dotenv==1.2.4
+
+# Indexation : le suffixe +cpu garantit qu'on n'installe jamais la version GPU
+torch==2.15.0+cpu
+sentence-transformers==6.3.0
+chromadb==1.5.9
