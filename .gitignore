@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# Secrets de la démo Streamlit, si on les essaie en local
+.streamlit/secrets.toml
 
 # Données reçues de l'API : jamais publiées (voir README, « Données et conformité »)
 /data/*

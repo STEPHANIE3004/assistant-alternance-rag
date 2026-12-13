@@ -78,15 +78,19 @@ def services_demo() -> dict:
     from assistant_rag.indexation import EncodeurE5
     from assistant_rag.llm import ErreurLLM, depuis_env
 
+    from dotenv import load_dotenv
+
+    # La clé vient des secrets Streamlit (démo en ligne) ou du fichier .env (essai sur son poste).
     for cle in ("LLM_FOURNISSEUR", "LLM_URL", "LLM_MODELE", "LLM_API_KEY"):
         if cle not in os.environ and (valeur := secret(cle)):
             os.environ[cle] = valeur
+    load_dotenv(Path(__file__).resolve().parent / ".env")  # ne remplace pas ce qui vient des secrets
     encodeur = EncodeurE5()
     services = {"encodeur": encodeur, "collection": preparer_index_fictif(encodeur), "quota": Quota()}
     try:
         services["llm"], services["probleme_llm"] = depuis_env(), None
     except ErreurLLM as erreur:
-        services["llm"], services["probleme_llm"] = None, str(erreur)
+        services["llm"], services["probleme_llm"] = None, f"{erreur} (en ligne : dans les secrets de l'application)"
     return services
 
 
