@@ -2,11 +2,13 @@
 
 Un assistant qui répond en français à des questions sur les offres d'alternance en France **en citant les offres utilisées**. Il couvre tous les métiers, avec un filtre par domaine pour la data, l'IA, l'embarqué et le software.
 
+**[Essayer la démo en ligne](https://assistant-alternance.streamlit.app)** (19 offres fictives, quelques questions par visite)
+
 ![Démonstration : une question sur les alternances en logiciel embarqué, la réponse avec ses citations, puis les cartes des offres sources](docs/demo.gif)
 
 *Démonstration sur les offres fictives du dépôt (aucune vraie offre).*
 
-> **Projet en cours.** La collecte, la recherche, les réponses avec citations, l'API, l'interface et les deux évaluations (recherche et réponses du LLM) sont faites. Docker, l'intégration continue et la démo en ligne sont en cours.
+> **État du projet.** Toutes les étapes sont faites : collecte, recherche, réponses avec citations, API, interface, évaluations de la recherche et des réponses du LLM, Docker, intégration continue et démo en ligne. Les vraies offres ne seront envoyées à un LLM en ligne qu'avec l'accord de La bonne alternance (voir « Données et conformité »).
 
 ## Avancement
 
@@ -16,7 +18,7 @@ Un assistant qui répond en français à des questions sur les offres d'alternan
 - [x] Étape 4 : API FastAPI et interface Streamlit, avec la démonstration ci-dessus
 - [x] Étape 5a : évaluation de la recherche sur 50 questions (BM25, embeddings, hybride, avec et sans filtre) et classement par domaine amélioré
 - [x] Étape 5b : évaluation des réponses du LLM sur les offres fictives (sources citées, refus, réponses non appuyées)
-- [ ] Étape 6 : Docker, intégration continue, et démo en ligne sur les offres fictives
+- [x] Étape 6 : Docker, intégration continue, et [démo en ligne](https://assistant-alternance.streamlit.app) sur les offres fictives
 
 ## Installation
 
@@ -386,6 +388,8 @@ docker run --env-file .env -p 127.0.0.1:8000:8000 -v ${PWD}/data/chroma:/app/dat
 2. construit l'image Docker, la démarre et vérifie que `/health` répond.
 
 ## Démo en ligne
+
+La démo est en ligne : **https://assistant-alternance.streamlit.app**. Au premier accès après un moment sans visite, Streamlit doit réveiller l'application : il suffit de cliquer sur le bouton proposé et d'attendre un peu.
 
 L'interface a un **mode démo** (`MODE_DEMO=1`) : elle fait tout elle-même, sans API, sur les 19 offres fictives. C'est ce qui permet de la publier sur [Streamlit Community Cloud](https://streamlit.io/cloud), qui ne fait tourner que l'interface.
 
