@@ -1,0 +1,28 @@
+# Démonstration complète sur les offres fictives : l'API et l'interface, chacune dans son conteneur.
+# Lancement :  docker compose up --build   puis ouvrir http://localhost:8501
+# Le fichier .env (clé du LLM) est lu au démarrage ; il n'est jamais copié dans l'image.
+services:
+  api:
+    build: .
+    image: assistant-alternance-rag  # une seule image, partagée par les deux services
+    env_file:
+      - path: .env
+        required: false  # sans .env, la recherche marche mais /ask répond 503 (LLM non configuré)
+    ports:
+      - "127.0.0.1:8000:8000"  # publié sur cet ordinateur seulement
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  interface:
+    image: assistant-alternance-rag
+    command: ["python", "-m", "streamlit", "run", "interface.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy

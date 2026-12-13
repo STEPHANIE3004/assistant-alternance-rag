@@ -1,17 +1,43 @@
-"""Interface web de l'assistant (Streamlit). Elle interroge l'API, qui doit tourner à côté.
+"""Interface web de l'assistant (Streamlit).
 
-Lancement : streamlit run interface.py  (l'adresse de l'API se change avec la variable API_URL)
+Deux modes :
+- normal : elle interroge l'API, qui tourne à côté (adresse dans la variable API_URL) ;
+- démo (MODE_DEMO=1, en variable d'environnement ou dans les secrets Streamlit) : elle fait tout
+  elle-même, sur les 19 offres fictives, avec un quota de questions. C'est le mode de la démo en ligne.
+
+Lancement : streamlit run interface.py
 """
 
 import os
+import sys
+from pathlib import Path
 
 import httpx
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 
-from assistant_rag.affichage import NOMS_DOMAINES, STYLE, carte
+try:
+    import assistant_rag  # noqa: F401  (installé avec « pip install -e . »)
+except ModuleNotFoundError:
+    # Streamlit Community Cloud installe requirements.txt, pas le projet lui-même : on lit le code dans src/.
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+
+from assistant_rag.affichage import NOMS_DOMAINES, STYLE, carte  # noqa: E402
 
 API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000")
 TOUS = "Tous"
+
+
+def secret(nom: str) -> str | None:
+    """Valeur d'un secret Streamlit (démo en ligne), ou None s'il n'y a pas de fichier de secrets."""
+    try:
+        valeur = st.secrets.get(nom)
+    except StreamlitSecretNotFoundError:
+        return None
+    return None if valeur is None else str(valeur)
+
+
+MODE_DEMO = (os.environ.get("MODE_DEMO") or secret("MODE_DEMO") or "").strip().lower() in ("1", "oui", "true")
 
 st.set_page_config(page_title="Assistant alternance", page_icon="🎓", layout="centered")
 st.markdown(STYLE, unsafe_allow_html=True)  # style des cartes, écrit par nous : pas de contenu extérieur
@@ -45,10 +71,58 @@ def sante() -> dict | None:
         return None
 
 
+@st.cache_resource(show_spinner="Chargement du modèle et des offres fictives…")
+def services_demo() -> dict:
+    """Mode démo : modèle d'embeddings, index fictif et client LLM, chargés une fois pour tous les visiteurs."""
+    from assistant_rag.demo import Quota, preparer_index_fictif
+    from assistant_rag.indexation import EncodeurE5
+    from assistant_rag.llm import ErreurLLM, depuis_env
+
+    for cle in ("LLM_FOURNISSEUR", "LLM_URL", "LLM_MODELE", "LLM_API_KEY"):
+        if cle not in os.environ and (valeur := secret(cle)):
+            os.environ[cle] = valeur
+    encodeur = EncodeurE5()
+    services = {"encodeur": encodeur, "collection": preparer_index_fictif(encodeur), "quota": Quota()}
+    try:
+        services["llm"], services["probleme_llm"] = depuis_env(), None
+    except ErreurLLM as erreur:
+        services["llm"], services["probleme_llm"] = None, str(erreur)
+    return services
+
+
+def demander_demo(question: str, domaine: str | None, contrat: str | None) -> tuple[dict | None, str | None]:
+    """Mode démo : répond sans API, dans la limite des quotas."""
+    from assistant_rag.demo import QUESTIONS_PAR_SESSION
+    from assistant_rag.llm import ErreurLLM
+    from assistant_rag.reponse import repondre
+
+    if not 3 <= len(question) <= 500:  # mêmes limites que l'API
+        return None, "La question doit faire entre 3 et 500 caractères."
+    services = services_demo()
+    if services["llm"] is None:
+        return None, f"LLM non configuré : {services['probleme_llm']}"
+    posees = st.session_state.get("questions_posees", 0)
+    if posees >= QUESTIONS_PAR_SESSION:
+        return None, f"Limite de la démo atteinte : {QUESTIONS_PAR_SESSION} questions par visite."
+    if not services["quota"].prendre():
+        minutes = max(1, round(services["quota"].attente() / 60))
+        return None, f"La démo a reçu beaucoup de questions : réessayez dans {minutes} min."
+    st.session_state.questions_posees = posees + 1
+    try:
+        return repondre(question, services["collection"], services["encodeur"], services["llm"],
+                        domaine=domaine, contrat=contrat), None
+    except ErreurLLM as erreur:  # y compris le garde-fou, qui ne devrait jamais se déclencher ici
+        return None, str(erreur)
+
+
 def demander(question: str, domaine: str, contrat: str) -> tuple[dict | None, str | None]:
-    """Envoie la question à /ask. Renvoie (réponse, None) ou (None, message d'erreur)."""
+    """Envoie la question à /ask (ou la traite sur place en mode démo).
+
+    Renvoie (réponse, None) ou (None, message d'erreur)."""
     corps = {"question": question, "domaine": None if domaine == TOUS else domaine,
              "contrat": None if contrat == TOUS else contrat}
+    if MODE_DEMO:
+        return demander_demo(**corps)
     try:
         reponse = httpx.post(f"{API_URL}/ask", json=corps, timeout=120)
     except httpx.HTTPError:
@@ -66,16 +140,27 @@ def demander(question: str, domaine: str, contrat: str) -> tuple[dict | None, st
 st.title("🎓 Assistant alternance")
 st.caption("Posez une question sur les offres d'alternance : la réponse cite les offres dont elle vient.")
 
-etat = sante()
-if etat is None:
-    st.error(f"L'API ne répond pas ({API_URL}). Lance-la avec : python scripts/lancer_api.py")
-elif etat["probleme_llm"]:
-    st.warning(f"LLM non configuré : {etat['probleme_llm']}")
+if MODE_DEMO:
+    st.info(
+        "Démo sur 19 offres **fictives** (entreprises et postes inventés), "
+        "limitée à quelques questions par visite. Le code est sur GitHub : "
+        "https://github.com/STEPHANIE3004/assistant-alternance-rag"
+    )
+    if services_demo()["probleme_llm"]:
+        st.warning(f"LLM non configuré : {services_demo()['probleme_llm']}")
+else:
+    etat = sante()
+    if etat is None:
+        st.error(f"L'API ne répond pas ({API_URL}). Lance-la avec : python scripts/lancer_api.py")
+    elif etat["probleme_llm"]:
+        st.warning(f"LLM non configuré : {etat['probleme_llm']}")
 
 # --- Question --------------------------------------------------------------------------------------
 
 with st.form("question"):
-    question = st.text_input("Votre question", placeholder="Ex. : Quelles alternances en data à Paris ?")
+    question = st.text_input(
+        "Votre question", placeholder="Ex. : Quelles alternances en data à Paris ?", max_chars=500
+    )
     colonne_domaine, colonne_contrat = st.columns(2)
     domaine = colonne_domaine.selectbox(
         "Domaine", [TOUS, *NOMS_DOMAINES], format_func=lambda d: NOMS_DOMAINES.get(d, d)

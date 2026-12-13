@@ -1,0 +1,51 @@
+# Intégration continue : à chaque envoi sur main et à chaque pull request,
+# les tests tournent et l'image Docker est construite (sans être publiée).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Installer les dépendances (PyTorch CPU)
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip install --no-deps -e .
+      - name: Tests
+        # Aucun appel réseau : l'API La bonne alternance et le LLM sont simulés.
+        run: python -m pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image
+        # La construction télécharge le modèle d'embeddings et indexe les offres fictives.
+        run: docker build -t assistant-alternance-rag .
+      - name: Vérifier que l'API démarre et répond
+        run: |
+          docker run -d --name api -p 8000:8000 assistant-alternance-rag
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/health; then echo; exit 0; fi
+            sleep 2
+          done
+          docker logs api
+          exit 1
