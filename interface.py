@@ -16,6 +16,25 @@ TOUS = "Tous"
 st.set_page_config(page_title="Assistant alternance", page_icon="🎓", layout="centered")
 st.markdown(STYLE, unsafe_allow_html=True)  # style des cartes, écrit par nous : pas de contenu extérieur
 
+# Streamlit sert sa page avec lang="en" : le navigateur la croit en anglais et propose de la « traduire »
+# (« Demander » devenait « Demandeur »). Ce court script, écrit par nous, déclare la page en français
+# et interdit sa traduction automatique (attribut translate="no" et balise meta notranslate de Google).
+st.html(
+    """<script>
+    const racine = document.documentElement;
+    racine.lang = "fr";
+    racine.setAttribute("translate", "no");
+    racine.classList.add("notranslate");
+    if (!document.querySelector('meta[name="google"]')) {
+      const meta = document.createElement("meta");
+      meta.name = "google";
+      meta.content = "notranslate";
+      document.head.appendChild(meta);
+    }
+    </script>""",
+    unsafe_allow_javascript=True,
+)
+
 
 @st.cache_data(ttl=30, show_spinner=False)
 def sante() -> dict | None:
@@ -64,7 +83,7 @@ with st.form("question"):
     contrat = colonne_contrat.selectbox(
         "Type de contrat", [TOUS, "alternance", "stage"], format_func=lambda c: c if c == TOUS else c.capitalize()
     )
-    envoye = st.form_submit_button("Demander", type="primary", use_container_width=True)
+    envoye = st.form_submit_button("Demander", type="primary", width="stretch")
 
 if envoye and question.strip():
     with st.spinner("Recherche des offres et rédaction de la réponse…"):
