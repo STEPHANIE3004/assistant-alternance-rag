@@ -15,3 +15,6 @@ chromadb==1.5.9
 fastapi==0.168.0
 uvicorn==0.56.0
 streamlit==1.68.0
+
+# Évaluation : recherche par mots-clés (BM25), comparée aux embeddings
+rank-bm25==0.2.2

@@ -1,7 +1,7 @@
 """Collecte d'offres d'alternance avec l'API La bonne alternance.
 
 Le parcours d'une offre : export complet de l'API, lu en flux → tri (expirées, pourvues, non
-rediffusables) → domaine d'après le titre → conversion dans un format simple, avec masquage des
+rediffusables) → conversion → domaine (titre, puis description et code ROME) dans un format simple, avec masquage des
 coordonnées → suppression des doublons → fichier JSON.
 
 Pourquoi l'export et pas la recherche ? La recherche renvoie peu d'offres par code métier, et les métiers
@@ -29,17 +29,18 @@ AUTRE = "autre"  # tous les autres métiers : commerce, santé, BTP...
 # Les codes ROME sont trop larges (H1206 mélange chimie et électronique) : le titre est plus fiable.
 # L'ordre compte : « IA embarquée » est classé en embarqué, « développeur data » en data.
 MOTS_CLES_TITRE = {
-    "embarque": re.compile(r"\bembarqu|\bembedded\b|\bfirmware\b|\bmicrocontr", re.I),
+    "embarque": re.compile(r"\bembarqu|\bembedded\b|\bfirmware\b|\bmicrocontr|\bfpga\b|\bvlsi\b|\bros ?2\b|\brtos\b", re.I),
     "ia": re.compile(
         r"\bIA\b|\bAI\b|intelligence artificielle|machine learning|deep learning|\bLLM\b|\bNLP\b"
-        r"|computer vision|vision par ordinateur",
+        r"|computer vision|vision par ordinateur|\bdeep\b|r[ée]seaux? de neurones",
         re.I,
     ),
     "data": re.compile(r"\bdata\b|\bdonnées\b|business intelligence|\bBI\b", re.I),
     "software": re.compile(
         r"d[ée]velopp(?:eur|euse)|d[ée]veloppement (?:logiciel|web|d'applications)|\bdeveloper\b|\bsoftware\b"
         r"|ing[ée]nieure? (?:logiciel|d[ée]veloppement)|full.?stack|front.?end|back.?end|\bdevops\b"
-        r"|int[ée]grateur (?:web|front)",
+        r"|int[ée]grateur (?:web|front)|informaticien|d[ée]veloppement (?:d'|des |de )?outils"
+        r"|middleware|g[ée]nie logiciel|\bBUT informatique\b",
         re.I,
     ),
 }
@@ -51,7 +52,11 @@ STAGE = re.compile(r"\bstag(e|es|iaire|iaires)\b", re.I)
 ALTERNANCE = re.compile(r"altern|apprenti|apprentissage|contrat pro|professionnalisation", re.I)
 
 HORS_SUJET = re.compile(
-    r"commercia|business d[ée]velop|\bvente\b|vendeu|prospection|marketing|\bRH\b|ressources humaines|\bSAV\b", re.I
+    r"commercia|business d[ée]velop|\bvente\b|vendeu|prospection|marketing|\bRH\b|ressources humaines|\bSAV\b"
+    # Postes de gestion où « data » ou « IA » n'est qu'un mot du titre (« Assistant de gestion - CAR DATA »)
+    r"|\baffaires\b|business manager|office manager|assistant(?:e|\(e\))? (?:de gestion|comptable|de direction|administratif)"
+    r"|comptab|\bpaie\b|social media|communication",
+    re.I,
 )
 
 PAUSE_ENTRE_APPELS = 1.0  # en secondes
@@ -92,6 +97,85 @@ def classer(titre: str) -> str | None:
         if motif.search(titre):
             return domaine
     return None
+
+
+def _sans_accents(texte: str) -> str:
+    texte = unicodedata.normalize("NFKD", texte.lower())
+    return "".join(c for c in texte if not unicodedata.combining(c))
+
+
+# Quand le titre ne suffit pas (« Alternant(e) informatique », « Apprenti(e) BUT »...), on lit la description
+# et les compétences. Chaque domaine a son lexique ; un score compte les termes différents trouvés.
+# Les textes sont comparés sans accents ni majuscules.
+LEXIQUES = {
+    "embarque": [
+        r"microcontr", r"firmware", r"\b(free)?rtos\b", r"\bstm32\b", r"\bcortex\b", r"\byocto\b",
+        r"linux embarque", r"systemes? embarques?", r"logiciels? embarques?", r"\bfpga\b", r"\bvhdl\b",
+        r"bus can\b", r"\bautosar\b", r"temps reel", r"electronique embarquee", r"\bbare.?metal\b",
+    ],
+    "ia": [
+        r"machine learning", r"apprentissage automatique", r"deep learning", r"reseaux? de neurones",
+        r"\bllms?\b", r"ia generative", r"\bgenai\b", r"\bnlp\b", r"traitement (automatique )?du langage",
+        r"vision par ordinateur", r"computer vision", r"\bpytorch\b", r"\btensorflow\b", r"scikit.?learn",
+        r"\brag\b", r"intelligence artificielle", r"agents? (ia|intelligents?)", r"\bchatgpt\b", r"\bopenai\b",
+        r"\bhugging ?face\b", r"\bmlops\b", r"modeles? predictifs?",
+    ],
+    "data": [
+        r"\bsql\b", r"power ?bi", r"\blooker\b", r"\bqlik\b", r"\btableau software\b", r"data ?vi[sz]",
+        r"\betl\b", r"\btalend\b", r"data ?warehouse", r"entrepot de donnees", r"big data", r"\bspark\b",
+        r"\bairflow\b", r"\bdbt\b", r"\bsnowflake\b", r"\bbigquery\b", r"\bpandas\b", r"statistiques?\b",
+        r"analyse (de|des) donnees", r"data analyst", r"data engineer", r"data scien", r"business intelligence",
+        r"qualite des donnees", r"gouvernance des donnees", r"modelisation (de|des) donnees", r"\bdatabricks\b",
+    ],
+    "software": [
+        r"\bjava\b", r"javascript", r"typescript", r"\breact", r"\bangular\b", r"\bvue\.?js\b", r"\bnode\.?js\b",
+        r"\bphp\b", r"\bsymfony\b", r"\blaravel\b", r"\bc#", r"\.net\b", r"\bdjango\b", r"\bflask\b", r"\bfastapi\b",
+        r"\bspring\b", r"api rest", r"\bgit\b", r"developpement (web|logiciel|d.applications|informatique)",
+        r"\bhtml\b", r"\bcss\b", r"\bkotlin\b", r"\bswift\b", r"\bflutter\b", r"\bdocker\b", r"\bkubernetes\b",
+        r"ci/cd", r"tests? unitaires", r"\bc\+\+", r"\bpython\b",
+    ],
+}
+LEXIQUES_COMPILES = {d: [re.compile(m) for m in motifs] for d, motifs in LEXIQUES.items()}
+# Codes ROME du numérique et de la donnée (famille M18 et deux fiches « études et statistiques »).
+# Seuls, ils sont trop larges (M1886 mélange e-commerce et IA, M1824 désigne des commerciaux) : ils
+# servent seulement à autoriser la lecture de la description, comme un titre technique mais vague.
+ROME_NUMERIQUE = re.compile(r"^M18|^M1405$|^M1419$")
+TITRE_TECHNIQUE = re.compile(
+    r"informati|ing[ée]nieu|technicien|d[ée]veloppement|digital|num[ée]rique|\bIT\b|\bSI\b|syst[eè]mes?|logiciel"
+    r"|consultant",
+    re.I,
+)
+SEUIL_DESCRIPTION = 3  # termes différents d'un même lexique à trouver dans la description
+
+
+def scores_description(texte: str) -> dict[str, int]:
+    """Nombre de termes différents de chaque lexique trouvés dans le texte."""
+    texte = _sans_accents(texte)
+    return {d: sum(1 for m in motifs if m.search(texte)) for d, motifs in LEXIQUES_COMPILES.items()}
+
+
+def classer_offre(offre: dict) -> str:
+    """Domaine d'une offre convertie : d'abord le titre, puis la description et le code ROME.
+
+    1. Titre hors sujet (commercial, marketing, RH, gestion...) : « autre », même s'il parle d'IA ou de data.
+    2. Titre explicite (« Data Analyst », « Développeur Java ») : la règle du titre décide.
+    3. Titre technique mais vague (« Alternant(e) informatique ») ou code ROME du numérique : le domaine
+       dont le lexique a le meilleur score dans la description et les compétences, s'il atteint le seuil.
+       Un titre sans rapport (« Chef de projets santé ») n'est jamais classé par sa seule description.
+    En cas d'égalité, l'ordre des lexiques tranche : embarqué, IA, data, software (du plus spécifique au plus large).
+    """
+    titre = offre.get("titre") or ""
+    if HORS_SUJET.search(titre):
+        return AUTRE
+    if domaine := classer(titre):
+        return domaine
+    numerique = any(ROME_NUMERIQUE.search(code) for code in offre.get("codes_rome") or [])
+    if not (numerique or TITRE_TECHNIQUE.search(titre)):
+        return AUTRE
+    texte = " ".join([offre.get("description") or "", *(offre.get("competences_attendues") or [])])
+    scores = scores_description(texte)
+    meilleur = max(scores, key=lambda d: scores[d])  # max garde le premier en cas d'égalité
+    return meilleur if scores[meilleur] >= SEUIL_DESCRIPTION else AUTRE
 
 
 def classer_contrat(titre: str) -> str:
@@ -257,7 +341,9 @@ def collecter(elements: Iterable[dict], date_export: str | None, maintenant: dat
             continue
         lues += 1
         if est_valide(element, maintenant):
-            offres.append(convertir(element, classer(element["offer"]["title"]) or AUTRE))
+            offre = convertir(element, AUTRE)
+            offre["domaine"] = classer_offre(offre)  # titre, puis description et code ROME
+            offres.append(offre)
     # Les plus récentes d'abord ; sans doublons, c'est la première version vue qui est gardée.
     offres.sort(key=lambda o: o["date_publication"] or "", reverse=True)
     uniques = sans_doublons(offres)

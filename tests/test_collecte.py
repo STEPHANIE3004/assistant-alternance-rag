@@ -125,6 +125,51 @@ def test_ecarte_les_titres_hors_sujet(titre):
     assert collecte.classer(titre) is None
 
 
+@pytest.mark.parametrize(
+    "titre",
+    [
+        "Assistant(e) de gestion - CAR DATA SA - 92",  # « data » n'est que le nom de l'entreprise
+        "Data Controller - Assistant Comptable H/F",
+        "Office Manager / Bras Droit Ops & IA",
+        "Alternance Ingénieur d'Affaires - Business Manager",
+    ],
+)
+def test_ecarte_les_postes_de_gestion(titre):
+    assert collecte.classer_offre({"titre": titre, "description": "SQL, Power BI, Python, statistiques"}) == "autre"
+
+
+@pytest.mark.parametrize(
+    ("titre", "attendu"),
+    [
+        ("ALTERNANCE : BUT Informatique parcours développement F/H", "software"),
+        ("Apprenti - Développement Outils de Simulation Numérique", "software"),
+        ("Ingénieur Open Source Vlsi - Eda - Alternance H/F", "embarque"),
+        ("Stage : Reconstruction des erreurs magnétiques par réseaux Deep Lie Map", "ia"),
+    ],
+)
+def test_nouveaux_titres_techniques(titre, attendu):
+    assert collecte.classer_offre({"titre": titre}) == attendu
+
+
+def offre_vague(titre="Alternant(e) informatique (H/F)", description="", rome=("M1805",)):
+    return {"titre": titre, "description": description, "competences_attendues": [], "codes_rome": list(rome)}
+
+
+def test_description_decide_quand_le_titre_est_vague():
+    description = "Vous développerez des API en Java avec Spring, des interfaces React et des tests unitaires."
+    assert collecte.classer_offre(offre_vague(description=description)) == "software"
+    description = "Pipelines avec Airflow et Spark, requêtes SQL, tableaux de bord Power BI."
+    assert collecte.classer_offre(offre_vague(description=description)) == "data"
+
+
+def test_description_insuffisante_ou_titre_sans_rapport():
+    # Deux termes seulement : sous le seuil de 3
+    assert collecte.classer_offre(offre_vague(description="Utilisation de SQL et Power BI.")) == "autre"
+    # Titre sans rapport et code ROME hors numérique : la description seule ne suffit pas
+    sante = offre_vague("Chef de projets santé (H/F)", "SQL, Power BI, statistiques, qualité des données", ("H1105",))
+    assert collecte.classer_offre(sante) == "autre"
+
+
 def test_convertit_une_offre():
     offre = collecte.convertir(offre_api(description="Contact : rh@test.fr"), "software")
     assert offre["id"] == "id-1"

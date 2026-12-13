@@ -1,0 +1,20 @@
+{"id": "F01", "question": "Quelle alternance propose de créer des tableaux de bord Power BI sur la production d'éoliennes ?", "pertinentes": ["fictive-01"], "domaine": "data", "contrat": null, "genre": "reformulée"}
+{"id": "F02", "question": "Je cherche une alternance de data engineer avec Airflow et Spark.", "pertinentes": ["fictive-02"], "domaine": "data", "contrat": null, "genre": "mots-clés"}
+{"id": "F03", "question": "Y a-t-il une alternance pour prévoir les ventes de produits frais dans le Nord ?", "pertinentes": ["fictive-03"], "domaine": "data", "contrat": null, "genre": "reformulée"}
+{"id": "F04", "question": "Quelle offre data est accessible avec une licence, sans Bac+5 ?", "pertinentes": ["fictive-04"], "domaine": "data", "contrat": null, "genre": "reformulée"}
+{"id": "F05", "question": "Une alternance pour construire un assistant qui répond à partir de documents internes avec des embeddings ?", "pertinentes": ["fictive-05"], "domaine": "ia", "contrat": null, "genre": "reformulée"}
+{"id": "F06", "question": "Des alternances où l'on analyse des images avec de la vision par ordinateur ?", "pertinentes": ["fictive-06", "fictive-11"], "domaine": null, "contrat": null, "genre": "reformulée"}
+{"id": "F07", "question": "Classer des avis clients en français et en anglais, en télétravail complet.", "pertinentes": ["fictive-07"], "domaine": "ia", "contrat": null, "genre": "reformulée"}
+{"id": "F08", "question": "Programmer un microcontrôleur STM32 sous FreeRTOS.", "pertinentes": ["fictive-08"], "domaine": "embarque", "contrat": null, "genre": "mots-clés"}
+{"id": "F09", "question": "Alternance Yocto et pilotes Linux pour un train.", "pertinentes": ["fictive-09"], "domaine": "embarque", "contrat": null, "genre": "mots-clés"}
+{"id": "F10", "question": "Logiciel automobile en C++ avec le bus CAN près de Versailles.", "pertinentes": ["fictive-10"], "domaine": "embarque", "contrat": null, "genre": "reformulée"}
+{"id": "F11", "question": "Faire tourner un modèle de vision quantifié sur un drone.", "pertinentes": ["fictive-11"], "domaine": "embarque", "contrat": null, "genre": "reformulée"}
+{"id": "F12", "question": "Développer une API de réservation avec FastAPI et pytest.", "pertinentes": ["fictive-12"], "domaine": "software", "contrat": null, "genre": "mots-clés"}
+{"id": "F13", "question": "Alternance React et Node.js pour des sites d'associations à Rennes.", "pertinentes": ["fictive-13"], "domaine": "software", "contrat": null, "genre": "mots-clés"}
+{"id": "F14", "question": "Quelles alternances utilisent FastAPI ?", "pertinentes": ["fictive-05", "fictive-12"], "domaine": null, "contrat": null, "genre": "mots-clés"}
+{"id": "F15", "question": "Développer une application mobile Flutter à distance.", "pertinentes": ["fictive-15"], "domaine": "software", "contrat": null, "genre": "mots-clés"}
+{"id": "F16", "question": "Une alternance pour préparer des devis et relancer des clients professionnels.", "pertinentes": ["fictive-16"], "domaine": "autre", "contrat": null, "genre": "reformulée"}
+{"id": "F17", "question": "Un apprentissage en boulangerie avec des horaires de nuit ?", "pertinentes": ["fictive-17"], "domaine": "autre", "contrat": null, "genre": "reformulée"}
+{"id": "F18", "question": "Un stage de fin d'études de 6 mois sur la qualité des données à Lyon.", "pertinentes": ["fictive-19"], "domaine": "data", "contrat": "stage", "genre": "reformulée"}
+{"id": "F19", "question": "Quelles alternances en cybersécurité à Marseille ?", "pertinentes": [], "domaine": null, "contrat": null, "genre": "sans réponse"}
+{"id": "F20", "question": "Une alternance en comptabilité à Bordeaux ?", "pertinentes": [], "domaine": null, "contrat": null, "genre": "sans réponse"}
