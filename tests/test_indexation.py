@@ -125,3 +125,35 @@ def test_domaine_inconnu_refuse(dossier):
 def test_index_vide(dossier):
     collection = indexation.ouvrir_index(dossier, FauxEncodeur(), "2026-12-13")
     assert recherche.rechercher("data", collection, FauxEncodeur()) == []
+
+
+def test_filtre_par_contrat(dossier):
+    collection = construire(dossier)
+    stages = recherche.rechercher("données", collection, FauxEncodeur(), k=10, contrat="stage")
+    assert [o["offre_id"] for o in stages] == ["fictive-19"]
+    alternances = recherche.rechercher("données", collection, FauxEncodeur(), k=30, contrat="alternance")
+    assert len(alternances) == 18 and all(o["type_contrat"] == "alternance" for o in alternances)
+
+
+def test_filtres_domaine_et_contrat_ensemble(dossier):
+    collection = construire(dossier)
+    assert recherche.rechercher("données", collection, FauxEncodeur(), k=10, domaine="ia", contrat="stage") == []
+    resultat = recherche.rechercher("données", collection, FauxEncodeur(), k=10, domaine="data", contrat="stage")
+    assert [o["offre_id"] for o in resultat] == ["fictive-19"]
+
+
+def test_contrat_inconnu_refuse(dossier):
+    with pytest.raises(ValueError, match="Contrat inconnu"):
+        recherche.rechercher("x", construire(dossier), FauxEncodeur(), contrat="cdi")
+
+
+def test_metadonnees_mises_a_jour_sans_recalcul(dossier):
+    """Un nouveau champ de métadonnée ne doit pas obliger à recalculer les vecteurs."""
+    anciens = [{**e, "metadonnees": {c: v for c, v in e["metadonnees"].items() if c != "type_contrat"}} for e in EXTRAITS]
+    collection = indexation.ouvrir_index(dossier, FauxEncodeur(), "2026-12-13")
+    indexation.indexer(anciens, collection, FauxEncodeur(), taille_lot=8)
+    encodeur = FauxEncodeur()
+    assert indexation.indexer(EXTRAITS, collection, encodeur, taille_lot=8) == 0
+    assert encodeur.appels == 0  # aucun vecteur recalculé
+    metas = collection.get(include=["metadatas"])["metadatas"]
+    assert all("type_contrat" in m for m in metas)

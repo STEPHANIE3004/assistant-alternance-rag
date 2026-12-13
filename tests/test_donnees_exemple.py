@@ -16,8 +16,8 @@ def test_meme_format_que_les_vraies_offres():
 
 
 def test_offres_distinctes_dans_tous_les_domaines():
-    assert len(OFFRES) == 18
-    assert len(collecte.sans_doublons(OFFRES)) == 18
+    assert len(OFFRES) == 19
+    assert len(collecte.sans_doublons(OFFRES)) == 19
     assert {offre["domaine"] for offre in OFFRES} == {*collecte.DOMAINES, collecte.AUTRE}
 
 
@@ -30,3 +30,9 @@ def test_offres_clairement_fictives():
     for offre in OFFRES:
         assert offre["source"] == "Offre fictive"
         assert offre["url"].startswith("https://example.org/")
+
+
+def test_le_type_de_contrat_respecte_la_regle():
+    for offre in OFFRES:
+        assert collecte.classer_contrat(offre["titre"]) == offre["type_contrat"], offre["titre"]
+    assert {offre["type_contrat"] for offre in OFFRES} == set(collecte.TYPES_CONTRAT)

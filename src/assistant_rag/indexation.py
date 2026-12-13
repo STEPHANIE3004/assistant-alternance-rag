@@ -85,11 +85,19 @@ def indexer(
     taille_lot: int = TAILLE_LOT,
     progression: Callable[[int], None] = lambda fait: None,
 ) -> int:
-    """Ajoute les extraits absents de l'index, lot par lot. Renvoie le nombre d'extraits ajoutés."""
+    """Ajoute les extraits absents de l'index, lot par lot. Renvoie le nombre d'extraits ajoutés.
+
+    Les extraits déjà présents gardent leur vecteur, mais leurs métadonnées sont mises à jour si elles
+    ont changé (un nouveau champ de filtre, par exemple) : inutile de tout recalculer pour si peu.
+    """
     ajoutes = 0
     for debut in range(0, len(extraits), taille_lot):
         lot = extraits[debut : debut + taille_lot]
-        deja_la = set(collection.get(ids=[e["id"] for e in lot], include=[])["ids"])
+        presents = collection.get(ids=[e["id"] for e in lot], include=["metadatas"])
+        deja_la = dict(zip(presents["ids"], presents["metadatas"]))
+        a_jour = [e for e in lot if e["id"] in deja_la and deja_la[e["id"]] != e["metadonnees"]]
+        if a_jour:
+            collection.update(ids=[e["id"] for e in a_jour], metadatas=[e["metadonnees"] for e in a_jour])
         manquants = [e for e in lot if e["id"] not in deja_la]
         if manquants:
             collection.add(

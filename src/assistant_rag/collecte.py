@@ -44,6 +44,12 @@ MOTS_CLES_TITRE = {
     ),
 }
 # Titres écartés même s'ils contiennent un mot-clé : « développeur commercial », « business developer IA »...
+# L'API classe toutes les offres en apprentissage ou en contrat de professionnalisation, même celles
+# qui proposent un stage : seul le titre le dit. Une offre « stage ou alternance » reste une alternance.
+TYPES_CONTRAT = ("alternance", "stage")
+STAGE = re.compile(r"\bstag(e|es|iaire|iaires)\b", re.I)
+ALTERNANCE = re.compile(r"altern|apprenti|apprentissage|contrat pro|professionnalisation", re.I)
+
 HORS_SUJET = re.compile(
     r"commercia|business d[ée]velop|\bvente\b|vendeu|prospection|marketing|\bRH\b|ressources humaines|\bSAV\b", re.I
 )
@@ -88,6 +94,11 @@ def classer(titre: str) -> str | None:
     return None
 
 
+def classer_contrat(titre: str) -> str:
+    """Donne « stage » si le titre annonce un stage sans parler d'alternance, sinon « alternance »."""
+    return "stage" if STAGE.search(titre) and not ALTERNANCE.search(titre) else "alternance"
+
+
 def convertir(brute: dict, domaine: str) -> dict:
     """Convertit une offre de l'API dans un format plat, qui ne garde que les champs utiles."""
     identifiant, lieu_travail = brute["identifier"], brute["workplace"]
@@ -100,6 +111,7 @@ def convertir(brute: dict, domaine: str) -> dict:
         "id": identifiant["id"] or f"{_normaliser(source).replace(' ', '-')}-{identifiant['partner_job_id']}",
         "titre": titre,
         "domaine": domaine,
+        "type_contrat": classer_contrat(titre),
         "entreprise": lieu_travail["name"],
         "secteur": naf.get("label"),
         "presentation_entreprise": nettoyer_texte(lieu_travail["description"]),

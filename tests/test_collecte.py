@@ -279,3 +279,19 @@ def test_enregistrement(tmp_path):
     fichier = tmp_path / "brut" / "offres.json"
     collecte.enregistrer(resultat, fichier)
     assert json.loads(fichier.read_text(encoding="utf-8")) == resultat
+
+
+@pytest.mark.parametrize(
+    "titre, attendu",
+    [
+        ("Stage Data Analyst H/F", "stage"),
+        ("Stagiaire Recruteur H/F", "stage"),
+        ("Stage ou alternance : Web et automatisation", "alternance"),  # l'alternance est acceptée
+        ("Stagiaire en Alternance - Assistant commercial", "alternance"),
+        ("Alternance Développeur Python", "alternance"),
+        ("Apprenti boulanger", "alternance"),
+        ("Technicien de stagecraft", "alternance"),  # « stag » dans un autre mot : pas un stage
+    ],
+)
+def test_type_de_contrat_d_apres_le_titre(titre, attendu):
+    assert collecte.classer_contrat(titre) == attendu

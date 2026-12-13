@@ -101,6 +101,7 @@ def decouper_offre(offre: dict) -> list[dict]:
                 "offre_id": offre["id"],
                 "numero": numero,
                 "domaine": offre["domaine"],
+                "type_contrat": offre["type_contrat"],
                 "titre": offre["titre"],
                 "entreprise": offre["entreprise"] or "",
                 "lieu": offre["lieu"] or "",
