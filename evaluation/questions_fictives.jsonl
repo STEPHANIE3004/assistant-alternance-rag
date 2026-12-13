@@ -4,7 +4,7 @@
 {"id": "F04", "question": "Quelle offre data est accessible avec une licence, sans Bac+5 ?", "pertinentes": ["fictive-04"], "domaine": "data", "contrat": null, "genre": "reformulée"}
 {"id": "F05", "question": "Une alternance pour construire un assistant qui répond à partir de documents internes avec des embeddings ?", "pertinentes": ["fictive-05"], "domaine": "ia", "contrat": null, "genre": "reformulée"}
 {"id": "F06", "question": "Des alternances où l'on analyse des images avec de la vision par ordinateur ?", "pertinentes": ["fictive-06", "fictive-11"], "domaine": null, "contrat": null, "genre": "reformulée"}
-{"id": "F07", "question": "Classer des avis clients en français et en anglais, en télétravail complet.", "pertinentes": ["fictive-07"], "domaine": "ia", "contrat": null, "genre": "reformulée"}
+{"id": "F07", "question": "Classer des avis clients en français et en anglais, presque entièrement en télétravail.", "pertinentes": ["fictive-07"], "domaine": "ia", "contrat": null, "genre": "reformulée"}
 {"id": "F08", "question": "Programmer un microcontrôleur STM32 sous FreeRTOS.", "pertinentes": ["fictive-08"], "domaine": "embarque", "contrat": null, "genre": "mots-clés"}
 {"id": "F09", "question": "Alternance Yocto et pilotes Linux pour un train.", "pertinentes": ["fictive-09"], "domaine": "embarque", "contrat": null, "genre": "mots-clés"}
 {"id": "F10", "question": "Logiciel automobile en C++ avec le bus CAN près de Versailles.", "pertinentes": ["fictive-10"], "domaine": "embarque", "contrat": null, "genre": "reformulée"}

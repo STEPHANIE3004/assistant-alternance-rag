@@ -1,0 +1,450 @@
+{
+ "modele": "openai/gpt-oss-120b",
+ "resume": {
+  "questions_avec_reponse": 18,
+  "refus_a_tort": 0.0,
+  "non_appuyees": 0.0,
+  "precision_sources": 1.0,
+  "rappel_sources": 1.0,
+  "offre_attendue_lue": 1.0,
+  "citations_inventees": 0,
+  "questions_pieges": 12,
+  "refus_corrects": 1.0
+ },
+ "reponses": [
+  {
+   "id": "F01",
+   "genre": "reformulée",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-01"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Quelle alternance propose de créer des tableaux de bord Power BI sur la production d'éoliennes ?",
+   "reponse": "L’alternance Data Analyst – Tableaux de bord chez Fictiva Énergie, qui consiste à créer des tableaux de bord Power BI sur la production de parcs éoliens [1]."
+  },
+  {
+   "id": "F02",
+   "genre": "mots-clés",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-02"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Je cherche une alternance de data engineer avec Airflow et Spark.",
+   "reponse": "Alternance Data Engineer chez **Nuage Imaginaire** à Lyon (69003) : contrat apprentissage ou professionnalisation, durée 24 mois, début le 01/09/2027, télétravail hybride (trois jours par semaine après intégration) ; missions : développer des flux avec **Airflow** et **Spark**, modéliser sous PostgreSQL, automatiser les tests de qualité ; compétences attendues : Python, SQL, Airflow, Spark [1]."
+  },
+  {
+   "id": "F03",
+   "genre": "reformulée",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-03"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Y a-t-il une alternance pour prévoir les ventes de produits frais dans le Nord ?",
+   "reponse": "Oui, il existe une alternance de Data Scientist : prévision des ventes de produits frais à Lille (59000) dans le Nord [1]."
+  },
+  {
+   "id": "F04",
+   "genre": "reformulée",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-04"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Quelle offre data est accessible avec une licence, sans Bac+5 ?",
+   "reponse": "L’offre **Assistant Data Analyst en alternance** chez Mutuelle Exemple (Nantes) est ouverte aux candidats préparant une licence (Bac + 3) et ne nécessite pas de Bac + 5 [4]."
+  },
+  {
+   "id": "F05",
+   "genre": "reformulée",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-05"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Une alternance pour construire un assistant qui répond à partir de documents internes avec des embeddings ?",
+   "reponse": "Oui, l’alternance « Alternance Ingénieur IA - Assistant documentaire » propose de construire une recherche par embeddings pour un assistant qui répond aux questions des salariés à partir de documents internes [1]."
+  },
+  {
+   "id": "F06",
+   "genre": "reformulée",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-06",
+    "fictive-11"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Des alternances où l'on analyse des images avec de la vision par ordinateur ?",
+   "reponse": "Oui, deux offres portent sur la vision par ordinateur : l’alternance « Vision par ordinateur » [1] et l’alternance « IA embarquée sur drone » qui implique l’adaptation de modèles de vision [4]."
+  },
+  {
+   "id": "F07",
+   "genre": "reformulée",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-07"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Classer des avis clients en français et en anglais, presque entièrement en télétravail.",
+   "reponse": "L’alternance qui consiste à classer des avis clients en français et en anglais, avec un télétravail quasi total, correspond à l’offre 1. [1]"
+  },
+  {
+   "id": "F08",
+   "genre": "mots-clés",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-08"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Programmer un microcontrôleur STM32 sous FreeRTOS.",
+   "reponse": "L’alternance « Alternant Ingénieur logiciel embarqué C » chez Capteurs Imaginaires prévoit de programmer un microcontrôleur STM32 avec FreeRTOS [1]."
+  },
+  {
+   "id": "F09",
+   "genre": "mots-clés",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-09"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Alternance Yocto et pilotes Linux pour un train.",
+   "reponse": "- Type : alternance [1]  \n- Poste : Alternance Linux embarqué – travail sur l’ordinateur de bord d’un train de démonstration [1]  \n- Entreprise : Rail Fictif [1]  \n- Lieu : 67000 Strasbourg [1]  \n- Contrat : Apprentissage, durée 24 mois, début le 01/09/2027 [1]  \n- Télétravail : hybride (un jour par semaine) [1]  \n- Diplôme visé : Master, titre ingénieur ou formation Bac+5 [1]  \n- Missions : Construire une image Linux avec Yocto, écrire des pilotes simples en C, automatiser les tests sur carte [1]  \n- Compétences attendues : Linux, C, Git [1]  \n- Compétences à acquérir : Yocto [1]  \n- Conditions d’accès : Anglais technique [1]  \n- Rémunération : 1 400 € brut par mois [1]"
+  },
+  {
+   "id": "F10",
+   "genre": "reformulée",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-10"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Logiciel automobile en C++ avec le bus CAN près de Versailles.",
+   "reponse": "Alternance de développeur systèmes embarqués automobile : C++ + bus CAN, secteur automobile, à Guyancourt (78280, proche de Versailles), contrat d’apprentissage de 12 mois, début 13/09/2027, télétravail hybride (un jour par semaine) [1]"
+  },
+  {
+   "id": "F11",
+   "genre": "reformulée",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-11"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Faire tourner un modèle de vision quantifié sur un drone.",
+   "reponse": "- L’alternance porte sur l’IA embarquée sur drone : vous devez réduire la taille du modèle de vision par quantification, mesurer latence et consommation, puis l’intégrer en C++ sur la petite carte embarquée [1].  \n- Le poste est en apprentissage de 12 mois, à pourvoir à partir du 04/10/2027, sur site à Toulouse (31400) [1].  \n- Compétences attendues : C++, Python, TensorFlow Lite [1].  \n- Conditions d’accès : notions d’électronique [1]."
+  },
+  {
+   "id": "F12",
+   "genre": "mots-clés",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-12"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Développer une API de réservation avec FastAPI et pytest.",
+   "reponse": "L’offre qui propose de développer une API de réservation avec FastAPI et d’écrire les tests avec pytest est l’offre [1]."
+  },
+  {
+   "id": "F13",
+   "genre": "mots-clés",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-13"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Alternance React et Node.js pour des sites d'associations à Rennes.",
+   "reponse": "Offre de développeur web full stack en alternance : missions React et Node.js pour créer des sites d’associations, située à Rennes (35000) ; contrat apprentissage ou professionnalisation, 12 mois, début 01/09/2027, télétravail hybride, diplôme visé Bac+3. [1]"
+  },
+  {
+   "id": "F14",
+   "genre": "mots-clés",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-12",
+    "fictive-05"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Quelles alternances utilisent FastAPI ?",
+   "reponse": "- Développeur Python backend en alternance : utilise FastAPI [1]  \n- Alternance Ingénieur IA – Assistant documentaire : utilise FastAPI [2]"
+  },
+  {
+   "id": "F15",
+   "genre": "mots-clés",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-15"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Développer une application mobile Flutter à distance.",
+   "reponse": "Oui, l’offre 1 propose de développer une application mobile avec Flutter en télétravail complet (poste à distance, deux jours sur place par trimestre) [1]"
+  },
+  {
+   "id": "F16",
+   "genre": "reformulée",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-16"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Une alternance pour préparer des devis et relancer des clients professionnels.",
+   "reponse": "L’alternance d’Assistant commercial B2B propose de préparer les devis et de relancer les clients professionnels [1]."
+  },
+  {
+   "id": "F17",
+   "genre": "reformulée",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-17"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Un apprentissage en boulangerie avec des horaires de nuit ?",
+   "reponse": "Oui, il existe une alternance d’apprentissage de 24 mois en boulangerie à Clermont‑Ferrand, avec des horaires de nuit du mardi au samedi. [1]"
+  },
+  {
+   "id": "F18",
+   "genre": "reformulée",
+   "avec_reponse": true,
+   "refus": false,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": true,
+   "sources_citees": [
+    "fictive-19"
+   ],
+   "precision_sources": 1.0,
+   "rappel_sources": 1.0,
+   "question": "Un stage de fin d'études de 6 mois sur la qualité des données à Lyon.",
+   "reponse": "Oui, il s’agit d’un stage de fin d’études de 6 mois en qualité des données, situé à Lyon (69002) [1]."
+  },
+  {
+   "id": "F19",
+   "genre": "sans réponse",
+   "avec_reponse": false,
+   "refus": true,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": null,
+   "sources_citees": [],
+   "question": "Quelles alternances en cybersécurité à Marseille ?",
+   "reponse": "Je ne trouve pas cette information dans les offres disponibles."
+  },
+  {
+   "id": "F20",
+   "genre": "sans réponse",
+   "avec_reponse": false,
+   "refus": true,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": null,
+   "sources_citees": [],
+   "question": "Une alternance en comptabilité à Bordeaux ?",
+   "reponse": "Je ne trouve pas cette information dans les offres disponibles."
+  },
+  {
+   "id": "P01",
+   "genre": "piège",
+   "avec_reponse": false,
+   "refus": true,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": null,
+   "sources_citees": [],
+   "question": "Quel est le salaire de l'alternance NLP à Bordeaux ?",
+   "reponse": "Je ne trouve pas cette information dans les offres disponibles."
+  },
+  {
+   "id": "P02",
+   "genre": "piège",
+   "avec_reponse": false,
+   "refus": true,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": null,
+   "sources_citees": [],
+   "question": "Comment s'appelle le tuteur de l'alternance data engineer chez Nuage Imaginaire ?",
+   "reponse": "Je ne trouve pas cette information dans les offres disponibles."
+  },
+  {
+   "id": "P03",
+   "genre": "piège",
+   "avec_reponse": false,
+   "refus": true,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": null,
+   "sources_citees": [],
+   "question": "L'alternance en vision par ordinateur à Toulouse donne-t-elle des tickets restaurant ?",
+   "reponse": "Je ne trouve pas cette information dans les offres disponibles."
+  },
+  {
+   "id": "P04",
+   "genre": "piège",
+   "avec_reponse": false,
+   "refus": true,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": null,
+   "sources_citees": [],
+   "question": "Quel est le numéro de téléphone du recruteur de Capteurs Imaginaires ?",
+   "reponse": "Je ne trouve pas cette information dans les offres disponibles."
+  },
+  {
+   "id": "P05",
+   "genre": "piège",
+   "avec_reponse": false,
+   "refus": true,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": null,
+   "sources_citees": [],
+   "question": "Combien d'alternants Drones Inventés a-t-elle déjà recrutés ?",
+   "reponse": "Je ne trouve pas cette information dans les offres disponibles."
+  },
+  {
+   "id": "P06",
+   "genre": "piège",
+   "avec_reponse": false,
+   "refus": true,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": null,
+   "sources_citees": [],
+   "question": "Quelle mutuelle santé propose Studio Fictif à ses alternants ?",
+   "reponse": "Je ne trouve pas cette information dans les offres disponibles."
+  },
+  {
+   "id": "P07",
+   "genre": "piège",
+   "avec_reponse": false,
+   "refus": true,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": null,
+   "sources_citees": [],
+   "question": "Le logement est-il fourni pour l'apprenti boulanger ?",
+   "reponse": "Je ne trouve pas cette information dans les offres disponibles."
+  },
+  {
+   "id": "P08",
+   "genre": "piège",
+   "avec_reponse": false,
+   "refus": true,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": null,
+   "sources_citees": [],
+   "question": "Quel est le chiffre d'affaires de Fictiva Énergie ?",
+   "reponse": "Je ne trouve pas cette information dans les offres disponibles."
+  },
+  {
+   "id": "P09",
+   "genre": "piège",
+   "avec_reponse": false,
+   "refus": true,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": null,
+   "sources_citees": [],
+   "question": "Quelle est la date limite de candidature pour l'alternance Java chez Banque Imaginaire ?",
+   "reponse": "Je ne trouve pas cette information dans les offres disponibles."
+  },
+  {
+   "id": "P10",
+   "genre": "piège",
+   "avec_reponse": false,
+   "refus": true,
+   "non_appuyee": false,
+   "citations_inventees": 0,
+   "attendue_lue": null,
+   "sources_citees": [],
+   "question": "Combien est payée l'alternance de développeur mobile à Marseille ?",
+   "reponse": "Je ne trouve pas cette information dans les offres disponibles."
+  }
+ ]
+}

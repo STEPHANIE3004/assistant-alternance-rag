@@ -141,3 +141,53 @@ def evaluer(
             "mrr": sum(m["rr"] for m in lignes) / n,
         }
     return {"resume": resume, "details": details}
+
+
+# --- Réponses du LLM (étape 5b) ---------------------------------------------------------------------
+
+
+def noter_reponse(resultat: dict, question: dict) -> dict:
+    """Note une réponse de l'assistant (sortie de reponse.repondre) par rapport aux offres attendues.
+
+    - Question avec réponse : refuser est une erreur ; les sources citées doivent être des offres attendues.
+    - Question sans réponse (piège) : seul le refus est correct ; toute autre réponse est inventée.
+    """
+    attendues = set(question["pertinentes"])
+    citees = [s["offre_id"] for s in resultat["sources_citees"]]
+    lues = {s["offre_id"] for s in resultat["sources_lues"]}
+    note = {
+        "id": question["id"],
+        "genre": question.get("genre"),
+        "avec_reponse": bool(attendues),
+        "refus": resultat["refus"],
+        "non_appuyee": resultat["non_appuyee"],
+        "citations_inventees": len(resultat["citations_inventees"]),
+        "attendue_lue": bool(attendues & lues) if attendues else None,
+        "sources_citees": citees,
+    }
+    if attendues and citees:
+        note["precision_sources"] = sum(c in attendues for c in citees) / len(citees)
+        note["rappel_sources"] = len(attendues & set(citees)) / len(attendues)
+    return note
+
+
+def resumer_reponses(notes: list[dict]) -> dict:
+    """Moyennes des notes, séparément pour les questions avec réponse et pour les questions pièges."""
+    avec = [n for n in notes if n["avec_reponse"]]
+    sans = [n for n in notes if not n["avec_reponse"]]
+    citant = [n for n in avec if "precision_sources" in n]
+
+    def part(liste, cle):
+        return sum(bool(n[cle]) for n in liste) / len(liste) if liste else None
+
+    return {
+        "questions_avec_reponse": len(avec),
+        "refus_a_tort": part(avec, "refus"),
+        "non_appuyees": part(avec + sans, "non_appuyee"),
+        "precision_sources": sum(n["precision_sources"] for n in citant) / len(citant) if citant else None,
+        "rappel_sources": sum(n["rappel_sources"] for n in citant) / len(citant) if citant else None,
+        "offre_attendue_lue": part(avec, "attendue_lue"),
+        "citations_inventees": sum(n["citations_inventees"] for n in notes),
+        "questions_pieges": len(sans),
+        "refus_corrects": part(sans, "refus"),
+    }

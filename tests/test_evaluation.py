@@ -4,7 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from assistant_rag.evaluation import RechercheBM25, charger_questions, evaluer, fusionner, mesurer, mots
+from assistant_rag.evaluation import (
+    RechercheBM25, charger_questions, evaluer, fusionner, mesurer, mots, noter_reponse, resumer_reponses,
+)
 
 RACINE = Path(__file__).resolve().parent.parent
 
@@ -63,3 +65,33 @@ def test_questions_fictives_bien_formees():
     for q in questions:
         assert q["genre"] in ("mots-clés", "reformulée", "sans réponse")
         assert all(p.startswith("fictive-") for p in q["pertinentes"])
+
+
+def resultat(refus=False, citees=(), lues=(), inventees=()):
+    """Sortie simplifiée de reponse.repondre."""
+    return {"refus": refus, "non_appuyee": not refus and not citees, "citations_inventees": list(inventees),
+            "sources_citees": [{"offre_id": o} for o in citees], "sources_lues": [{"offre_id": o} for o in lues]}
+
+
+def test_note_une_reponse_avec_sources():
+    q = {"id": "F06", "pertinentes": ["f6", "f11"], "genre": "reformulée"}
+    note = noter_reponse(resultat(citees=["f6", "f3"], lues=["f6", "f3", "f11"]), q)
+    assert note["precision_sources"] == 0.5 and note["rappel_sources"] == 0.5
+    assert note["attendue_lue"] is True and note["refus"] is False
+
+
+def test_resume_separe_questions_et_pieges():
+    q = {"id": "F01", "pertinentes": ["f1"]}
+    piege = {"id": "P01", "pertinentes": []}
+    notes = [
+        noter_reponse(resultat(citees=["f1"], lues=["f1"]), q),
+        noter_reponse(resultat(refus=True, lues=["f2"]), q),  # refus à tort
+        noter_reponse(resultat(refus=True, lues=["f7"]), piege),  # refus correct
+        noter_reponse(resultat(lues=["f7"], inventees=[9]), piege),  # réponse inventée, sans source valide
+    ]
+    resume = resumer_reponses(notes)
+    assert resume["refus_a_tort"] == 0.5
+    assert resume["refus_corrects"] == 0.5
+    assert resume["non_appuyees"] == 0.25
+    assert resume["precision_sources"] == 1.0
+    assert resume["citations_inventees"] == 1
