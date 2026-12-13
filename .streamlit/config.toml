@@ -1,0 +1,9 @@
+# Réglages de l'interface Streamlit
+[client]
+toolbarMode = "minimal"  # cache le bouton « Deploy » et les menus de développement
+
+[browser]
+gatherUsageStats = false  # aucune statistique d'utilisation envoyée à Streamlit
+
+[theme]
+primaryColor = "#4f6bed"  # même bleu que les cartes des sources

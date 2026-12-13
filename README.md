@@ -2,14 +2,18 @@
 
 Un assistant qui répond en français à des questions sur les offres d'alternance en France **en citant les offres utilisées**. Il couvre tous les métiers, avec un filtre par domaine pour la data, l'IA, l'embarqué et le software.
 
-> **Projet en cours.** La collecte, la recherche et les réponses avec citations sont écrites. L'API, l'interface et l'évaluation arrivent dans les étapes suivantes.
+![Démonstration : une question sur les alternances en logiciel embarqué, la réponse avec ses citations, puis les cartes des offres sources](docs/demo.gif)
+
+*Démonstration sur les offres fictives du dépôt (aucune vraie offre).*
+
+> **Projet en cours.** La collecte, la recherche, les réponses avec citations, l'API et l'interface sont écrites. L'évaluation, Docker et l'intégration continue arrivent dans les étapes suivantes.
 
 ## Avancement
 
 - [x] Étape 1 : collecte des offres
 - [x] Étape 2 : découpage et indexation (sentence-transformers, ChromaDB)
 - [x] Étape 3 : réponses d'un LLM avec citations
-- [ ] Étape 4 : API FastAPI, interface Streamlit, et GIF de démonstration sur les offres fictives
+- [x] Étape 4 : API FastAPI et interface Streamlit, avec la démonstration ci-dessus
 - [ ] Étape 5 : évaluation sur 50 questions, avec trois méthodes de recherche (mots-clés BM25, embeddings, hybride), avec et sans filtre par domaine
 - [ ] Étape 6 : Docker, intégration continue, et démo en ligne sur les offres fictives
 
@@ -159,6 +163,56 @@ Aucune offre fictive ne parle de cybersécurité : c'est le refus attendu.
 4. **Vérification :** le programme relit les numéros cités. Il garde les offres citées comme sources, signale les numéros qui n'existent pas (citations inventées) et marque comme **non appuyée** une réponse qui n'est pas un refus et ne cite aucune offre. L'évaluation de l'étape 5 compte ces réponses.
 
 La température est fixée à 0 pour que les réponses soient stables d'un essai à l'autre. Si aucune offre n'est retrouvée, l'assistant refuse sans appeler le LLM.
+
+## API et interface
+
+### Démonstration sur les offres fictives
+
+Une seule commande lance l'index des offres fictives, l'API et l'interface (il faut une clé LLM dans `.env`) :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\demo.ps1
+```
+
+L'interface s'ouvre sur http://127.0.0.1:8501. Questions qui marchent bien :
+
+- « Quelles alternances en logiciel embarqué sont proposées, et où ? »
+- « Je cherche un stage en data : où, et pour combien de temps ? » (type de contrat : Stage)
+- « Y a-t-il une alternance en cybersécurité à Marseille ? » (refus attendu)
+
+### API
+
+```powershell
+.venv\Scripts\python scripts\lancer_api.py                              # vraies offres
+.venv\Scripts\python scripts\lancer_api.py --index data\chroma_exemple   # offres fictives
+```
+
+La documentation interactive est sur http://localhost:8000/docs.
+
+| Route | Rôle |
+|---|---|
+| `GET /health` | État du service : nombre d'extraits indexés, modèle LLM, LLM local ou en ligne, problème de configuration éventuel |
+| `POST /ask` | Pose une question : `{"question": "...", "domaine": "data", "contrat": "stage", "k": 5}`. Seule `question` est obligatoire |
+
+Réponses possibles de `/ask` :
+
+| Code | Signification |
+|---|---|
+| 200 | Réponse, sources citées, sources lues, citations inventées, indicateur « non appuyée » |
+| 403 | Garde-fou : de vraies offres partiraient vers un LLM en ligne sans autorisation |
+| 422 | Demande invalide (question trop courte ou trop longue, domaine ou contrat inconnu, `k` hors de 1 à 10) |
+| 502 | Le fournisseur du LLM n'a pas répondu |
+| 503 | LLM non configuré dans `.env` |
+
+L'API charge l'index, le modèle d'embeddings et le client LLM une seule fois au démarrage, et n'écoute que sur cet ordinateur (`127.0.0.1`).
+
+### Interface
+
+```powershell
+.venv\Scripts\python -m streamlit run interface.py
+```
+
+L'interface interroge l'API (adresse modifiable avec la variable `API_URL`). Elle affiche la réponse, puis une carte cliquable par offre citée (numéro, titre, entreprise, ville, domaine et type de contrat), qui ouvre l'offre dans un nouvel onglet. Elle signale les réponses non appuyées et les citations inventées. Le texte des offres est échappé avant d'être affiché, et seuls les liens `http(s)` sont acceptés : une offre ne peut pas injecter de code dans la page.
 
 ## Données et conformité
 

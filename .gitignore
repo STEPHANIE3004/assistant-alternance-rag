@@ -14,3 +14,6 @@ __pycache__/
 *.pyc
 *.egg-info/
 .pytest_cache/
+
+# Réglages locaux de l outil de développement
+.claude/

@@ -10,3 +10,8 @@ python-dotenv==1.2.4
 torch==2.15.0+cpu
 sentence-transformers==6.3.0
 chromadb==1.5.9
+
+# API et interface
+fastapi==0.168.0
+uvicorn==0.56.0
+streamlit==1.68.0

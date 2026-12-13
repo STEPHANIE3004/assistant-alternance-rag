@@ -8,6 +8,10 @@ from assistant_rag.indexation import Encodeur
 from assistant_rag.llm import LLM, ErreurLLM
 from assistant_rag.recherche import rechercher
 
+class EnvoiRefuse(ErreurLLM):
+    """Envoi bloqué par le garde-fou : de vraies offres partiraient vers un LLM en ligne."""
+
+
 URL_FICTIVE = "https://example.org/"  # adresse de toutes les offres fictives du dépôt
 
 REFUS = "Je ne trouve pas cette information dans les offres disponibles."
@@ -70,7 +74,7 @@ def verifier_envoi(sources: list[dict], llm: LLM, offres_reelles_autorisees: boo
     """
     reelles = [s for s in sources if not s["url"].startswith(URL_FICTIVE)]
     if reelles and not getattr(llm, "local", False) and not offres_reelles_autorisees:
-        raise ErreurLLM(
+        raise EnvoiRefuse(
             "Envoi refusé : ces offres viennent de La bonne alternance et le LLM est en ligne. Utilise un modèle "
             "local (LLM_FOURNISSEUR=ollama), l'index des offres fictives, ou LLM_OFFRES_REELLES=oui une fois "
             "l'accord de La bonne alternance obtenu."
