@@ -55,3 +55,22 @@ def test_index_de_la_page_altia_suit_la_collecte(tmp_path):
     presentes = {m["offre_id"] for m in collection.get(include=["metadatas"])["metadatas"]}
     assert presentes == {offres[0]["id"]}  # les offres retirées de la collecte disparaissent de l'index
     assert infos["fictif"] is False
+
+
+def test_offres_du_moment(tmp_path, monkeypatch):
+    import httpx
+
+    from assistant_rag.demo import OFFRES_SITE, offres_du_moment
+
+    reelles = {"meta": {"date_export": "2027-01-04T02:00:00.000Z", "fictif": False}, "offres": [{"id": "1"}]}
+
+    def client(reponse):
+        return httpx.Client(transport=httpx.MockTransport(lambda _: reponse))
+
+    monkeypatch.delenv("LLM_OFFRES_REELLES", raising=False)
+    assert offres_du_moment(tmp_path, client(httpx.Response(200, json=reelles))) == OFFRES_SITE  # pas d'accord écrit
+    monkeypatch.setenv("LLM_OFFRES_REELLES", "oui")
+    fichier = offres_du_moment(tmp_path, client(httpx.Response(200, json=reelles)))
+    assert json.loads(fichier.read_text(encoding="utf-8")) == reelles
+    for panne in (httpx.Response(500), httpx.Response(200, text="<html>"), httpx.Response(200, json={"offres": []})):
+        assert offres_du_moment(tmp_path, client(panne)) == OFFRES_SITE

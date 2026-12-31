@@ -437,7 +437,7 @@ docker run --env-file .env -p 127.0.0.1:8000:8000 -v ${PWD}/data/chroma:/app/dat
 2. lance les tests de la page Altia avec Node ;
 3. construit l'image Docker, la démarre, vérifie que `/health` répond et que l'interface s'affiche sans erreur.
 
-La page Altia se publie sur GitHub Pages avec [un second fichier](.github/workflows/site.yml), lancé à la main.
+La page Altia se publie sur GitHub Pages avec [un second fichier](.github/workflows/site.yml), le lundi et le jeudi ou à la main. Il relance la collecte avec la clé `LBA_API_KEY`, gardée dans les secrets du dépôt, puis publie la page avec les offres du moment. Les vraies offres ne sont jamais enregistrées dans le dépôt, et si la collecte échoue, la page en ligne ne change pas. La page de questions lit ensuite les mêmes offres, à condition que `LLM_OFFRES_REELLES = "oui"` soit écrit dans ses secrets.
 
 ## Démo en ligne
 
