@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { classer, comparer, competencesATravailler, departement, lireCv, lireRythme, normaliser, sansChevauchement, trouverCompetences } from "../moteur.js";
+import { classer, comparer, competencesATravailler, departement, lireCv, lireDebut, lireRythme, normaliser, sansChevauchement, trouverCompetences } from "../moteur.js";
 
 const noms = (t) => [...trouverCompetences(t).keys()];
 const S = { domaines: ["data", "ia"], duree: 24, debut: "2027-09", rythme: [2, 2], zone: "france" };
@@ -42,6 +42,15 @@ test("rythme : formes longues, courtes et absentes", () => {
   assert.deepEqual(r("trois semaines en entreprise et une semaine en formation"), [1, 3, "s"]);
   assert.deepEqual(r("3 jours / 2 jours"), [2, 3, "j"]);
   assert.equal(r("Deux jours de télétravail par semaine"), null);
+});
+test("date de début écrite dans le texte", () => {
+  const d = (t) => lireDebut(t)?.mois ?? null;
+  assert.equal(d("Contrat : Alternance de 12 mois à partir de janvier 2027."), "2027-01");
+  assert.equal(d("démarrage fin 2026 ou début 2027"), "2026-12");
+  assert.equal(d("Alternance pour la rentrée 2027"), "2027-09");
+  assert.equal(d("Début septembre 2027"), "2027-09");
+  assert.equal(d("changement d'ERP prévu en 2027"), null);
+  assert.equal(d("entreprise créée en janvier 2020"), null);
 });
 test("département, Corse et outre-mer compris", () => {
   assert.equal(departement("75013 Paris"), "75");

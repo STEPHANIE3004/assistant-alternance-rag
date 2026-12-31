@@ -147,6 +147,8 @@ function carte(r) {
   if (manque) notes.push(el("li", { class: "alerte" }, el("b", {}, "Il te manque"), `${manque.nom}, dans ${manque.nb} offre${manque.nb > 1 ? "s" : ""} sur ${manque.sur}`));
   const duree = r.criteres.find((c) => c.nom === "Durée");
   if (duree.precise && duree.points < duree.max) notes.push(el("li", { class: "alerte" }, el("b", {}, "Attention"), `${duree.detail}`));
+  const debut = r.criteres.find((c) => c.nom === "Date de début");
+  if (debut.precise && debut.points < 4) notes.push(el("li", { class: "alerte" }, el("b", {}, "Attention"), `début en ${debut.detail}`));
   const verifier = r.aVerifier.map((n) => ({ "Durée": "la durée", "Date de début": "la date de début", "Rythme": "le rythme", "Lieu": "le lieu" })[n]).filter(Boolean);
   if (verifier.length) notes.push(el("li", {}, el("b", {}, "À demander"), `${verifier.join(", ").replace(/, ([^,]*)$/, " et $1")}`));
   const lien = /^https?:\/\//.test(o.url || "") ? o.url : LBA;

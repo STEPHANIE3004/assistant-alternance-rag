@@ -75,6 +75,18 @@ export function lireRythme(texte) {
   return null;
 }
 
+const MOIS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
+const DEBUT = new RegExp(`(?:debut|demarrage|demarrer|commence\\w*|a partir|a compter|a pourvoir|des|rentree|prise de poste)[^.\\n]{0,30}?\\b(${MOIS.join("|")}|debut|fin|rentree)(?: de)? (20\\d\\d)\\b|\\b(rentree)(?: de)?(?: septembre)? (20\\d\\d)\\b`);
+
+// Date de début écrite dans le texte, quand la fiche de l'offre ne la donne pas : { mois: "2027-01", debut, fin }.
+export function lireDebut(texte) {
+  const m = normaliser(texte).match(DEBUT);
+  if (!m) return null;
+  const [mot, annee] = m[3] ? [m[3], m[4]] : [m[1], m[2]];
+  const numero = { debut: 1, fin: 12, rentree: 9 }[mot] ?? MOIS.indexOf(mot) + 1;
+  return { mois: `${annee}-${String(numero).padStart(2, "0")}`, debut: m.index, fin: m.index + m[0].length };
+}
+
 const IDF = ["75", "77", "78", "91", "92", "93", "94", "95"];
 export function departement(lieu) {
   const code = (lieu || "").match(/\b(\d{5})\b/);
@@ -109,9 +121,11 @@ export function comparer(cv, offre, souhaits) {
     const ecart = Math.abs(offre.duree_mois - souhaits.duree);
     ajouter("Durée", 8, ecart === 0 ? 8 : ecart <= 3 ? 6 : ecart <= 6 ? 4 : 2, `${offre.duree_mois} mois, tu cherches ${souhaits.duree} mois`);
   } else ajouter("Durée", 8, null, "non précisée");
-  if (offre.debut) {
-    const ecart = Math.abs(mois(offre.debut) - mois(souhaits.debut + "-01"));
-    ajouter("Date de début", 7, ecart <= 1 ? 7 : ecart <= 3 ? 4 : 0, new Date(offre.debut).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" }));
+  const debutLu = offre.debut ? null : lireDebut(texte);
+  const debut = offre.debut || (debutLu && debutLu.mois + "-01");
+  if (debut) {
+    const ecart = Math.abs(mois(debut) - mois(souhaits.debut + "-01"));
+    ajouter("Date de début", 7, ecart <= 1 ? 7 : ecart <= 3 ? 4 : 0, new Date(debut).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" }));
   } else ajouter("Date de début", 7, null, "non précisée");
   const rythme = lireRythme(texte);
   if (rythme) {
