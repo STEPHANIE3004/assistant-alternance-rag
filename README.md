@@ -2,6 +2,8 @@
 
 Altia lit les offres d'alternance à ta place. Tu déposes ton CV, elle **surligne dans le vrai texte de chaque offre** ce que tu as déjà et ce qu'il te manque, puis elle classe les offres avec un score expliqué. Tu peux aussi **poser une question** : la réponse cite les offres dont elle vient, ou dit que l'information n'y est pas.
 
+**[Essayer Altia en ligne](https://stephanie3004.github.io/assistant-alternance-rag/)** (15 offres fictives, avec ton CV ou un CV d'exemple)
+
 ![La page Altia : une mosaïque de photos et de formes colorées, le bouton pour déposer son CV et un extrait d'offre surligné](docs/altia_accueil.png)
 
 ![Les offres classées avec leur score, et une offre ouverte où les compétences présentes sont en bleu et les manquantes en corail](docs/altia_offres.png)
@@ -10,7 +12,7 @@ Altia lit les offres d'alternance à ta place. Tu déposes ton CV, elle **surlig
 
 | | Comparer son CV | Poser une question |
 |---|---|---|
-| Où | Dossier [`site/`](site), une page sans serveur | [Démo en ligne](https://assistant-alternance.streamlit.app) (Streamlit, un clic pour la réveiller) |
+| Où | [Page en ligne](https://stephanie3004.github.io/assistant-alternance-rag/), sans serveur (dossier [`site/`](site)) | [Démo en ligne](https://assistant-alternance.streamlit.app) (Streamlit, un clic pour la réveiller) |
 | Comment | JavaScript, calcul dans le navigateur | Recherche par le sens (e5, ChromaDB) puis réponse d'un LLM avec citations |
 | Vie privée | **Le CV n'est envoyé nulle part** | Seule la question est envoyée |
 | Tests | 18 tests Node | 148 tests Python |
