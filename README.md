@@ -8,7 +8,18 @@ Un assistant qui répond en français à des questions sur les offres d'alternan
 
 *Démonstration sur les offres fictives du dépôt (aucune vraie offre).*
 
-> **État du projet.** Toutes les étapes sont faites : collecte, recherche, réponses avec citations, API, interface, évaluations de la recherche et des réponses du LLM, Docker, intégration continue et démo en ligne. Les vraies offres ne seront envoyées à un LLM en ligne qu'avec l'accord de La bonne alternance (voir « Données et conformité »).
+## Altia, la version 2 (en cours)
+
+La page du dossier [`site/`](site) compare un CV aux offres et **surligne dans le vrai texte de l'offre** ce que le CV contient déjà et ce qui manque, avec un score sur 100 détaillé par critère. Le calcul se fait dans le navigateur : le CV n'est envoyé nulle part. Pour l'instant, elle utilise les offres fictives.
+
+```powershell
+python scripts/preparer_site.py --source data/exemple/offres.json
+python -m http.server 8080 -d site
+```
+
+La bonne alternance a donné son accord pour l'utilisation de ses données dans ce projet gratuit : voir [docs/autorisation_lba.md](docs/autorisation_lba.md).
+
+> **État de la version 1.** Toutes les étapes sont faites : collecte, recherche, réponses avec citations, API, interface, évaluations de la recherche et des réponses du LLM, Docker, intégration continue et démo en ligne. Les vraies offres ne seront envoyées à un LLM en ligne qu'avec l'accord de La bonne alternance (voir « Données et conformité »).
 
 ## Avancement
 

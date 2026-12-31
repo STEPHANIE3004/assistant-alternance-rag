@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Altia, les offres d'alternance surlignées</title>
+<meta name="claude:search" content="Altia, un lecteur d'offres d'alternance. On dépose un CV et la page surligne dans chaque offre les compétences déjà présentes en jaune et les manquantes en rose, avec un score expliqué. Fond papier, feuilles blanches et tampon rouge. Comparateur CV et offres, aide à la recherche d'emploi.">
+<meta name="description" content="Dépose ton CV : Altia surligne dans chaque offre d'alternance ce que tu as déjà et ce qu'il te manque. Gratuit, et ton CV reste sur ton appareil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barre">
+  <a class="logo" href="#accueil">altia<b>.</b></a>
+  <nav><a href="#methode">Méthode</a><a href="https://github.com/STEPHANIE3004/assistant-alternance-rag">Code source</a></nav>
+</header>
+<main>
+  <section id="accueil" class="accueil">
+    <div class="intro">
+      <h1>Altia lit les offres <mark class="acquis">à ta place</mark>, avec un surligneur.</h1>
+      <p>Dépose ton CV. Dans chaque offre d'alternance, Altia surligne en jaune ce que tu as déjà et en rose ce qu'il te manque. Tu vois d'où vient chaque point du score.</p>
+      <label class="depot" id="depot">
+        <strong>Dépose ton CV ici</strong>
+        <span>PDF ou texte. Il est lu sur ton appareil et n'est jamais envoyé.</span>
+        <input type="file" id="fichier" accept=".pdf,.txt,application/pdf,text/plain">
+      </label>
+      <p class="ou"><button type="button" class="lien" id="exemple">Essayer avec un CV d'exemple</button></p>
+      <p id="etat" role="status"></p>
+    </div>
+    <div class="apercu" id="apercu" aria-hidden="true"></div>
+  </section>
+
+  <section id="resultats" hidden>
+    <h2 id="titre-resultats" tabindex="-1"></h2>
+    <form id="souhaits">
+      <fieldset><legend>Domaines</legend><span id="domaines"></span></fieldset>
+      <label>Durée <select name="duree"><option value="12">12 mois</option><option value="24" selected>24 mois</option><option value="36">36 mois</option></select></label>
+      <label>Début <input type="month" name="debut" value="2027-09"></label>
+      <label>Rythme <select name="rythme"><option value="2-2" selected>2 semaines / 2 semaines</option><option value="1-3">1 semaine école / 3 entreprise</option><option value="1-1">1 semaine / 1 semaine</option></select></label>
+      <label>Lieu <select name="zone"><option value="france" selected>Toute la France</option><option value="idf">Île-de-France</option><option value="75">Paris</option><option value="92">Hauts-de-Seine</option><option value="69">Rhône</option><option value="31">Haute-Garonne</option><option value="59">Nord</option><option value="44">Loire-Atlantique</option><option value="33">Gironde</option><option value="13">Bouches-du-Rhône</option></select></label>
+    </form>
+    <div class="colonnes">
+      <aside>
+        <h3>Ce qu'il te manque le plus</h3>
+        <ol id="manques"></ol>
+        <details><summary>Ce qu'Altia a lu dans ton CV</summary><ul id="lu"></ul></details>
+      </aside>
+      <div id="liste"></div>
+    </div>
+  </section>
+
+  <section class="pourquoi">
+    <figure><img src="img/obras.jpg" alt="Bras robotisé OBRAS en carton et servomoteurs, avec ses bacs de tri" loading="lazy" width="675" height="900"><figcaption>mon robot OBRAS : c'est en construisant que j'apprends</figcaption></figure>
+    <div>
+      <h2>Je l'ai construite pendant ma propre recherche d'alternance.</h2>
+      <p>Pour savoir si une offre me correspond, il faut l'ouvrir et la lire en entier. Altia fait cette lecture et garde le texte de l'offre sous les yeux, pour que tu puisses vérifier.</p>
+      <p class="main">Stéphanie</p>
+    </div>
+  </section>
+
+  <section id="methode">
+    <h2>Comment le score est calculé</h2>
+    <table>
+      <tr><th>Compétences</th><td>40</td><td>Part des compétences de l'offre retrouvées dans ton CV. Celles du titre et de la liste « attendues » comptent double.</td></tr>
+      <tr><th>Domaine</th><td>20</td><td>L'offre est dans un des domaines que tu as cochés.</td></tr>
+      <tr><th>Lieu</th><td>15</td><td>L'offre est dans ta zone, ou à distance.</td></tr>
+      <tr><th>Rythme</th><td>10</td><td>Le rythme écrit dans l'offre est celui de ton école.</td></tr>
+      <tr><th>Durée</th><td>8</td><td>Écart avec la durée que tu cherches.</td></tr>
+      <tr><th>Date de début</th><td>7</td><td>Écart avec ta date de rentrée.</td></tr>
+    </table>
+    <p>Quand une offre ne donne pas une information, le critère est retiré du calcul et marqué « non précisé ». Altia reconnaît des mots et leurs synonymes : elle ne devine pas une compétence que ton CV ne nomme pas. Le score aide à trier, il ne remplace pas la lecture de l'offre.</p>
+  </section>
+</main>
+<footer>
+  <p id="source"></p>
+  <p>Altia est gratuite, sans publicité et sans compte. Projet de Stéphanie Mangoua, élève ingénieure à l'ESIEA.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

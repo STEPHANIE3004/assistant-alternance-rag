@@ -1,0 +1,59 @@
+:root{--papier:#edebe6;--feuille:#fff;--encre:#111;--gris:#55524c;--filet:#cfcbc2;--jaune:#ffe45c;--rose:#ffb3c8;--rouge:#c2285a;--stylo:#1f3fb5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--papier);color:var(--encre);font:17px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}a:hover{color:var(--rouge)}
+:focus-visible{outline:3px solid var(--stylo);outline-offset:3px}
+h1,h2,h3{line-height:1.12;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.barre,main,footer{max-width:1240px;margin:0 auto;padding-inline:clamp(18px,4vw,40px)}
+.barre{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding-block:20px;border-bottom:2px solid}
+.logo{font-weight:700;font-size:27px;letter-spacing:-.04em;text-decoration:none}.logo b{color:var(--rouge)}
+.barre nav{display:flex;gap:22px;font-size:16px}
+mark{color:inherit;padding:0 .12em;background:linear-gradient(var(--c),var(--c)) no-repeat 0/100% 100%;animation:trait .8s ease-out both}
+mark.acquis{--c:var(--jaune)}mark.manquant{--c:var(--rose);text-decoration:underline dotted 2px;text-underline-offset:4px}
+@keyframes trait{from{background-size:0 100%}}
+.accueil{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:clamp(32px,5vw,72px);padding-block:clamp(36px,6vw,72px);align-items:start}
+.intro h1{font-size:clamp(38px,5vw,60px);margin-bottom:24px}.intro>p{margin:0 0 26px;max-width:46ch}
+.depot{display:grid;gap:8px;padding:24px;background:var(--feuille);border:2px dashed var(--encre);cursor:pointer}
+.depot.survol{background:var(--jaune)}.depot strong{font-size:20px}.depot span{font-size:15px;color:var(--gris)}
+.depot input{font:inherit;font-size:15px;max-width:100%;margin-top:6px}
+.lien{font:inherit;background:none;border:0;padding:6px 0;text-decoration:underline;text-underline-offset:4px;cursor:pointer;color:inherit}.lien:hover{color:var(--rouge)}
+.intro>.ou{margin:12px 0 0}.intro>#etat{margin:8px 0 0;font-weight:600;color:var(--rouge);min-height:1.6em}
+.offre{position:relative;background:var(--feuille);border:1px solid var(--filet);padding:clamp(20px,3vw,36px)}
+.offre+.offre{margin-top:26px}
+.offre h3{font-size:clamp(21px,2.4vw,27px);padding-right:104px}
+.offre .meta{margin:8px 0 0;padding-right:104px;color:var(--gris);font-size:16px}
+.offre .texte{margin:18px 0 0;padding-top:18px;border-top:1px solid;max-width:68ch;white-space:pre-line}
+.offre .attendues{margin:14px 0 0;font-size:16px}
+.tampon{position:absolute;right:-8px;top:-14px;width:102px;height:102px;border:4px solid var(--rouge);border-radius:50%;color:var(--rouge);background:rgba(255,255,255,.92);display:grid;place-content:center;text-align:center;transform:rotate(-8deg);font:500 12px/1.1 "IBM Plex Mono",monospace}
+.tampon b{font:700 36px/1 "IBM Plex Sans",sans-serif;display:block}
+.notes{margin:18px 0 0;padding:0;list-style:none;font:700 24px/1.2 Caveat,cursive;color:var(--stylo)}
+.notes li{margin:6px 0}.notes .manque{color:var(--rouge)}
+.offre details{margin-top:16px;font-size:16px}summary{cursor:pointer;font-weight:600;padding:4px 0}
+.detail{width:100%;border-collapse:collapse;margin-top:8px}.detail td{padding:7px 12px 7px 0;border-top:1px solid var(--filet);vertical-align:top}
+.detail td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.pied{margin:16px 0 0;font-size:15px;color:var(--gris)}
+.apercu{padding:14px 8px 0 0}
+#resultats{padding-block:12px 60px}#resultats[hidden]{display:none}
+#titre-resultats{font-size:clamp(28px,3.6vw,42px);outline:0;padding-top:20px}
+#souhaits{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:end;margin:26px 0 34px;padding:18px 0;border-block:1px solid}
+#souhaits label,#souhaits legend{font-size:15px;color:var(--gris)}#souhaits>label{display:grid;gap:4px}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px}
+#domaines{display:flex;flex-wrap:wrap;gap:6px 16px}#domaines label{display:flex;gap:7px;align-items:center;color:var(--encre);font-size:16px;min-height:42px}
+#domaines input{width:19px;height:19px;accent-color:var(--encre)}
+#souhaits select,#souhaits>label input{font:inherit;font-size:16px;color:var(--encre);background:var(--feuille);border:1px solid var(--encre);border-radius:0;padding:8px 10px;min-height:42px}
+.colonnes{display:grid;grid-template-columns:270px 1fr;gap:clamp(28px,4vw,56px);align-items:start}
+aside h3{font-size:21px;margin-bottom:12px}#manques{list-style:none;margin:0 0 26px;padding:0}
+#manques li{padding:10px 0;border-top:1px solid var(--filet)}#manques b{display:block}#manques span{font-size:15px;color:var(--gris)}
+#lu{padding:0;margin:10px 0 0;list-style:none;font-size:15px}#lu li{padding:8px 0;border-top:1px solid var(--filet)}#lu span{display:block;color:var(--gris)}
+.pourquoi{display:grid;grid-template-columns:260px 1fr;gap:clamp(28px,5vw,64px);align-items:center;padding-block:56px;border-top:2px solid}
+.pourquoi h2{font-size:clamp(27px,3.4vw,38px);max-width:20ch;margin-bottom:16px}.pourquoi p{max-width:56ch;margin:0}
+.pourquoi .main{font:700 32px Caveat,cursive;margin-top:12px}
+figure{margin:0;background:var(--feuille);padding:12px 12px 14px;border:1px solid var(--filet);transform:rotate(-2deg)}figure img{width:100%;height:240px;object-fit:cover;display:block}
+figcaption{font:700 22px/1.15 Caveat,cursive;color:var(--stylo);margin-top:10px}
+#methode{padding-block:48px;border-top:2px solid}#methode h2{font-size:clamp(27px,3.4vw,38px);margin-bottom:20px}
+#methode table{border-collapse:collapse;width:100%;max-width:860px}#methode th,#methode td{text-align:left;vertical-align:top;padding:11px 20px 11px 0;border-top:1px solid var(--filet)}
+#methode td:nth-child(2){font-weight:600}#methode p{max-width:68ch}
+footer{border-top:2px solid;padding-block:22px 40px;font-size:15px;color:var(--gris)}footer p{margin:0 0 6px}
+@media(max-width:860px){.accueil,.colonnes,.pourquoi{grid-template-columns:minmax(0,1fr)}figure{max-width:280px}.tampon{right:-4px;width:88px;height:88px}.tampon b{font-size:30px}.offre h3,.offre .meta{padding-right:84px}.barre nav{gap:16px}}
+@media(prefers-reduced-motion:reduce){mark{animation:none}html{scroll-behavior:auto}}
