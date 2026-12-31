@@ -1,4 +1,5 @@
-import { ouvertes, DOMAINES, classer, competencesATravailler, lireCv } from "./moteur.js";
+import { ouvertes, DOMAINES, classer, comparer, competencesATravailler, lireCv, lireOffre } from "./moteur.js";
+import { lireDocx } from "./lecture.js";
 
 const $ = (id) => document.getElementById(id);
 const LBA = "https://labonnealternance.apprentissage.beta.gouv.fr";
@@ -39,8 +40,10 @@ async function recevoir(fichier) {
   dire("Lecture de ton CV…");
   try {
     const pdf = fichier.type === "application/pdf" || /\.pdf$/i.test(fichier.name);
-    if (!pdf && !/\.txt$/i.test(fichier.name) && fichier.type !== "text/plain") return dire("Altia lit les PDF et les fichiers texte. Enregistre ton CV en PDF, puis réessaie.");
-    await demarrer(pdf ? await lirePdf(new Uint8Array(await fichier.arrayBuffer())) : await fichier.text());
+    const word = /\.docx$/i.test(fichier.name);
+    if (!pdf && !word && !/\.txt$/i.test(fichier.name) && fichier.type !== "text/plain") return dire("Altia lit les CV en PDF, en Word (.docx) et en texte. Enregistre le tien dans un de ces formats, puis réessaie.");
+    const octets = pdf || word ? new Uint8Array(await fichier.arrayBuffer()) : null;
+    await demarrer(pdf ? await lirePdf(octets) : word ? await lireDocx(octets) : await fichier.text());
   } catch (e) {
     console.error(e);
     dire("Ce fichier n'a pas pu être lu. Réessaie avec un autre export PDF.");
@@ -61,6 +64,8 @@ async function demarrer(texte) {
   $("resultats").hidden = false;
   affichees = PAR_PAGE;
   await afficher();
+  // Une offre attendait le CV : on montre d'abord sa comparaison.
+  if ($("texte-offre").value.trim() && comparerCollee()) return;
   $("titre-resultats").focus({ preventScroll: true });
   $("resultats").scrollIntoView();
 }
@@ -159,7 +164,8 @@ function carte(r) {
   const notes = [];
   const preuve = r.acquises.map((n) => [n, cv.competences.get(n)]).sort((a, b) => b[1].length - a[1].length)[0];
   if (preuve) notes.push(el("li", {}, el("b", {}, "Dans ton CV"), `${preuve[0]} : « ${preuve[1]} »`));
-  const manque = manques.find((m) => r.manquantes.includes(m.nom));
+  const manque = !o.collee && manques.find((m) => r.manquantes.includes(m.nom));
+  if (o.collee && r.manquantes.length) notes.push(el("li", { class: "alerte" }, el("b", {}, "Il te manque"), r.manquantes.join(", ")));
   if (manque) notes.push(el("li", { class: "alerte" }, el("b", {}, "Il te manque"), `${manque.nom}, dans ${manque.nb} offre${manque.nb > 1 ? "s" : ""} sur ${manque.sur}`));
   const duree = r.criteres.find((c) => c.nom === "Durée");
   if (duree.precise && duree.points < duree.max) notes.push(el("li", { class: "alerte" }, el("b", {}, "Attention"), `${duree.detail}`));
@@ -170,19 +176,51 @@ function carte(r) {
   const lien = /^https?:\/\//.test(o.url || "") ? o.url : LBA;
   const attendues = o.competences_attendues || [];
   return el("article", { class: `offre ${o.domaine}` },
-    el("div", { class: "tete" }, el("h3", {}, titre(o)), el("p", { class: "meta" }, infos.join(", "))),
+    el("div", { class: "tete" }, o.collee && r.assezInfo ? el("span", { class: "note", style: `--n:${r.score}`, "aria-label": `Score ${r.score} sur 100` }, String(r.score)) : null, el("h3", {}, titre(o)), el("p", { class: "meta" }, infos.join(", ") || DOMAINES[o.domaine])),
     notes.length ? el("ul", { class: "notes" }, ...notes) : null,
     el("p", { class: "texte" }, ...surligner(o.description, r.passages)),
     attendues.length ? el("p", { class: "attendues" }, `Compétences attendues : ${attendues.join(", ")}`) : null,
     el("details", {}, el("summary", {}, r.assezInfo ? `Pourquoi ${r.score} sur 100` : "Pourquoi pas de score"),
       el("table", { class: "detail" }, ...r.criteres.map((c) => el("tr", {}, el("td", {}, c.nom), el("td", {}, `${Math.round(c.points)} / ${c.max}`), el("td", {}, c.precise ? c.detail : `${c.detail}, moitié des points`))))),
-    o.source === "Offre fictive" ? el("p", { class: "pied" }, "Offre fictive, écrite pour la démonstration.")
+    o.collee ? el("p", { class: "pied" }, "Offre que tu as collée. Elle reste sur ton appareil.")
+      : o.source === "Offre fictive" ? el("p", { class: "pied" }, "Offre fictive, écrite pour la démonstration.")
       : el("p", { class: "pied" }, el("a", { class: "bouton", href: lien, target: "_blank", rel: "noopener" }, "Voir l'offre d'origine"), el("span", {}, "Source : ", el("a", { href: LBA, target: "_blank", rel: "noopener" }, "La bonne alternance"), o.source ? ` (${o.source})` : "")));
 }
 
 $("fichier").addEventListener("change", (e) => recevoir(e.target.files[0]));
+// Offre trouvée ailleurs : copiée par le visiteur, comparée sur place, jamais envoyée.
+const OFFRE_EXEMPLE = `Alternance développeur Python et IA
+Une entreprise inventée pour l'exemple, à Lyon, cherche son alternant.
+Vous développez des services en Python avec FastAPI et Docker.
+Vous créez un assistant à base de LLM et écrivez des tests unitaires.
+Contrat d'apprentissage de 24 mois, à partir de septembre 2027.
+Rythme : 2 semaines école / 2 semaines entreprise.`;
+const direOffre = (t) => { $("etat-offre").textContent = t; };
+let collee = null;
+
+function dessinerCollee() {
+  const r = comparer(cv, lireOffre(collee, cv, souhaits()), souhaits());
+  $("collee").replaceChildren(carte(r));
+  return r;
+}
+
+function comparerCollee() {
+  const texte = $("texte-offre").value.trim();
+  $("collee").replaceChildren();
+  collee = null;
+  if (texte.length < 80) { direOffre("Colle le texte complet de l'annonce : il en faut un peu plus pour comparer."); return false; }
+  if (!cv) { direOffre("Dépose d'abord ton CV : la comparaison se lancera toute seule."); $("fichier").focus({ preventScroll: true }); $("depot").scrollIntoView({ block: "center" }); return false; }
+  collee = texte;
+  const r = dessinerCollee();
+  direOffre(r.assezInfo ? "" : "Cette annonce ne cite aucun outil qu'Altia connaît : elle ne peut pas la noter.");
+  $("collee").scrollIntoView({ block: "start" });
+  return true;
+}
+$("comparer").addEventListener("click", comparerCollee);
+$("offre-exemple").addEventListener("click", () => { $("texte-offre").value = OFFRE_EXEMPLE; comparerCollee(); });
+
 $("exemple").addEventListener("click", () => demarrer(CV_EXEMPLE));
-$("souhaits").addEventListener("change", () => { affichees = PAR_PAGE; afficher(); });
+$("souhaits").addEventListener("change", () => { affichees = PAR_PAGE; afficher(); if (collee) dessinerCollee(); });
 $("souhaits").addEventListener("submit", (e) => e.preventDefault());
 const depot = $("depot");
 for (const t of ["dragover", "dragleave", "drop"]) depot.addEventListener(t, (e) => { e.preventDefault(); depot.classList.toggle("survol", t === "dragover"); if (t === "drop") recevoir(e.dataTransfer.files[0]); });
@@ -204,6 +242,7 @@ lireDonnees.then(({ meta, offres }) => {
   if (!$("apercu").childNodes.length) $("apercu").remove();
   const nb = (d) => offres.filter((o) => o.domaine === d).length;
   $("tuiles").replaceChildren(...["data", "ia", "embarque", "software"].map((d) => el("li", { class: d }, el("img", { src: `img/${d === "software" ? "logiciel" : d}.jpg`, alt: "", loading: "lazy", width: 700, height: 467 }), el("b", {}, DOMAINES[d]), el("span", {}, `${nb(d)} offre${nb(d) > 1 ? "s" : ""}`))));
+  if (meta.fictif) $("fictives").append("Ce sont des offres inventées, pour la démonstration. ", el("a", { href: "#coller" }, "Compare plutôt une vraie offre"));
   if (meta.fictif) $("source").textContent = `Version d'essai : ${offres.length} offres fictives, écrites pour la démonstration.`;
   else $("source").append(`${offres.length} offres tech, collectées le ${new Date(meta.date_export).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}. Données : `, el("a", { href: LBA }, "La bonne alternance"), ".");
 }).catch((e) => { console.error(e); dire("Les offres n'ont pas pu être chargées. Recharge la page."); });

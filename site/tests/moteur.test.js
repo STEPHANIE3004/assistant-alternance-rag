@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { ouvertes, classer, comparer, competencesATravailler, departement, lireCv, lireDebut, lireRythme, normaliser, sansChevauchement, trouverCompetences } from "../moteur.js";
+import { lireOffre, lireDuree, lireLieu, ouvertes, classer, comparer, competencesATravailler, departement, lireCv, lireDebut, lireRythme, normaliser, sansChevauchement, trouverCompetences } from "../moteur.js";
+import { lireDocx } from "../lecture.js";
+import zlib from "node:zlib";
 
 const noms = (t) => [...trouverCompetences(t).keys()];
 const S = { domaines: ["data", "ia"], duree: 24, debut: "2027-09", rythme: [2, 2], zone: "france" };
@@ -105,4 +107,39 @@ test("offres d'exemple : un profil data place une offre data en tête", () => {
 test("une offre expirée disparaît, une offre sans date reste", () => {
   const offres = [{ id: "a", date_expiration: "2027-01-10T00:00:00Z" }, { id: "b", date_expiration: null }, { id: "c", date_expiration: "2027-02-01T00:00:00Z" }];
   assert.deepEqual(ouvertes(offres, new Date("2027-01-15")).map((o) => o.id), ["b", "c"]);
+});
+
+test("offre collée : titre, lieu, durée et domaine lus dans le texte", () => {
+  const cv = lireCv("Python, FastAPI, Docker, Git");
+  const s = { domaines: ["ia", "software"], duree: 24, debut: "2027-09", rythme: [2, 2], zone: "france" };
+  const o = lireOffre("Développeur Python en alternance\nÀ Lyon, avec FastAPI et Docker.\nContrat de 12 à 24 mois dès septembre 2027.\nRythme : 2 semaines école / 2 semaines entreprise.", cv, s);
+  assert.equal(o.titre, "Développeur Python en alternance");
+  assert.equal(o.lieu, "69000 Lyon");
+  assert.equal(o.duree_mois, 24);
+  const r = comparer(cv, o, s);
+  assert.deepEqual(r.aVerifier, []);
+  assert.equal(r.score, 100);
+});
+
+test("durée : ni l'expérience demandée, ni un rythme", () => {
+  assert.equal(lireDuree("Une expérience de 6 mois est un plus"), null);
+  assert.equal(lireDuree("2 ans d'expérience"), null);
+  assert.equal(lireDuree("Alternance d'une durée de 2 ans"), 24);
+  assert.equal(lireDuree("Contrat d'un an, soit 12 mois", 24), 12);
+});
+
+test("lieu : un salaire n'est pas un code postal", () => {
+  assert.equal(lireLieu("Salaire de 35000 € par an"), "");
+  assert.equal(lireLieu("Salaire : 35 000 euros. Poste à Massy"), "91300 Massy");
+  assert.equal(lireLieu("Poste basé à 78280 Guyancourt"), "78280 Guyancourt");
+  assert.equal(lireLieu("Issy-les-Moulineaux (92)").slice(0, 2), "92");
+});
+
+test("CV Word : le texte sort de l'archive, paragraphe par paragraphe", async () => {
+  const xml = Buffer.from("<w:document><w:p><w:r><w:t>Python &amp; SQL</w:t></w:r></w:p><w:p><w:r><w:t>Docker</w:t></w:r></w:p></w:document>");
+  const nom = Buffer.from("word/document.xml"), corps = zlib.deflateRawSync(xml);
+  const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(nom.length, 26);
+  const central = Buffer.alloc(46); central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(8, 10); central.writeUInt32LE(corps.length, 20); central.writeUInt16LE(nom.length, 28);
+  const fin = Buffer.alloc(22); fin.writeUInt32LE(0x06054b50, 0); fin.writeUInt16LE(1, 10); fin.writeUInt32LE(30 + nom.length + corps.length, 16);
+  assert.equal(await lireDocx(new Uint8Array(Buffer.concat([local, nom, corps, central, nom, fin]))), "Python & SQL\nDocker");
 });

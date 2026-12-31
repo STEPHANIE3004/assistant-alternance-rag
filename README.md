@@ -1,8 +1,12 @@
 # Altia, trouve l'alternance tech qui te ressemble
 
-Altia lit les offres d'alternance à ta place. Tu déposes ton CV, elle **surligne dans le vrai texte de chaque offre** ce que tu as déjà et ce qu'il te manque, puis elle classe les offres avec un score expliqué. Tu peux aussi **poser une question** : la réponse cite les offres dont elle vient, ou dit que l'information n'y est pas.
+Altia lit les offres d'alternance à ta place. Tu déposes ton CV (PDF ou Word), elle **surligne dans le vrai texte de chaque offre** ce que tu as déjà et ce qu'il te manque, puis elle classe les offres avec un score expliqué. Tu peux aussi **poser une question** : la réponse cite les offres dont elle vient, ou dit que l'information n'y est pas.
 
 **[Essayer Altia en ligne](https://stephanie3004.github.io/assistant-alternance-rag/)** (15 offres fictives, avec ton CV ou un CV d'exemple)
+
+<a href="https://stephanie3004.github.io/assistant-alternance-rag/#titre-film"><img src="site/film/affiche.jpg" width="320" alt="Le film de présentation d'Altia, une minute"></a>
+
+*Le film de présentation, une minute, avec sous-titres : cliquer sur l'image.*
 
 ![La page Altia : une mosaïque de photos et de formes colorées, le bouton pour déposer son CV et un extrait d'offre surligné](docs/altia_accueil.png)
 
@@ -15,7 +19,7 @@ Altia lit les offres d'alternance à ta place. Tu déposes ton CV, elle **surlig
 | Où | [Page en ligne](https://stephanie3004.github.io/assistant-alternance-rag/), sans serveur (dossier [`site/`](site)) | [Démo en ligne](https://assistant-alternance.streamlit.app) (Streamlit, un clic pour la réveiller) |
 | Comment | JavaScript, calcul dans le navigateur | Recherche par le sens (e5, ChromaDB) puis réponse d'un LLM avec citations |
 | Vie privée | **Le CV n'est envoyé nulle part** | Seule la question est envoyée |
-| Tests | 18 tests Node | 148 tests Python |
+| Tests | 22 tests Node | 148 tests Python |
 
 ## Essayer la page chez soi
 
@@ -27,6 +31,12 @@ python -m http.server 8080 -d site
 Puis ouvrir http://localhost:8080 et cliquer sur « Essayer avec un CV d'exemple ».
 
 La bonne alternance a donné son accord pour l'utilisation de ses données dans ce projet gratuit : voir [docs/autorisation_lba.md](docs/autorisation_lba.md). Le dépôt ne contient que des offres fictives.
+
+## Comparer une offre trouvée ailleurs
+
+On colle le texte d'une annonce (Indeed, LinkedIn, site d'une entreprise) et Altia la note avec le même calcul. Le domaine, le lieu, la durée, la date et le rythme sont lus dans le texte, dans le navigateur.
+
+Vérifié en « collant » les 53 offres tech de la collecte du 13 décembre 2026 : le domaine est le bon pour 51 offres, et le score s'écarte en général de 2 points de celui obtenu avec la fiche complète. L'écart est parfois plus grand (plus de 16 points pour une offre sur dix), quand l'annonce ne dit pas tout : la page indique alors ce qu'il faut demander.
 
 ## Comment le score est calculé
 
