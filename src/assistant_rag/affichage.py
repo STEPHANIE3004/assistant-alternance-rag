@@ -8,25 +8,56 @@ import html
 import re
 
 CODE_POSTAL = re.compile(r"\b\d{5}\b\s*(.+)$")
-NOMS_DOMAINES = {"data": "Data", "ia": "IA", "embarque": "Embarqué", "software": "Software", "autre": "Autre métier"}
+NOMS_DOMAINES = {"data": "Data", "ia": "IA", "embarque": "Embarqué", "software": "Logiciel", "autre": "Autre métier"}
 
 STYLE = """
 <style>
-.carte { display: block; height: 100%; padding: 0.9rem 1rem; margin-bottom: 0.8rem; border-radius: 0.9rem;
-         border: 1px solid #d5dcea; text-decoration: none !important; color: inherit !important;
-         transition: border-color .15s, box-shadow .15s; }
-.carte:hover { border-color: #1746d1; box-shadow: 0 2px 10px rgba(23,70,209,0.18); }
-.carte .numero { display: inline-block; min-width: 1.6rem; padding: 0 .35rem; margin-right: .4rem; border-radius: .35rem;
-                 background: #1746d1; color: white; font-weight: 600; text-align: center; font-size: .85rem; }
+.stMainBlockContainer { max-width: 880px; padding-top: 2.5rem; }
+.stApp h2, .stApp h3 { font-weight: 800; letter-spacing: -.025em; }
+.entete { display: grid; grid-template-columns: 1fr 250px; gap: 28px; align-items: center; margin-bottom: 12px;
+          padding: 30px 34px; border-radius: 32px; background: #fff5ec; color: #14163a; }
+.entete .logo { font-weight: 800; font-size: 2rem; letter-spacing: -.05em; line-height: 1; color: #2b49f5; }
+.entete .titre-page { margin: 14px 0 12px; font-weight: 800; font-size: clamp(2.1rem, 5vw, 3.1rem); line-height: 1.04;
+                      letter-spacing: -.03em; }
+.entete .formes { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.entete .formes > * { display: block; width: 100%; aspect-ratio: 1; }
+.entete .formes img { object-fit: cover; object-position: 40% 30%; border-radius: 50% 50% 0 50%; margin: 0; }
+.stForm { border: 2px solid #e2e3ee; border-radius: 28px; padding: 22px 24px; }
+.stFormSubmitButton button { min-height: 52px; font-weight: 700; }
+.stAlert > div { border-radius: 20px; }
+.carte { display: block; height: 100%; padding: 1.1rem 1.25rem; margin-bottom: .8rem; border-radius: 24px;
+         background: #d5dcff; color: #14163a !important; text-decoration: none !important; transition: transform .15s; }
+.carte.data { background: #b5e0ff; } .carte.ia { background: #ffb6d5; } .carte.embarque { background: #ffc9b8; }
+.carte:hover { transform: translateY(-3px); }
+.carte:focus-visible { outline: 3px solid #14163a; outline-offset: 3px; }
+.carte .numero { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; margin-right: .5rem;
+                 border-radius: 50%; background: #2b49f5; color: #fff; font-weight: 700; font-size: .95rem; }
 .carte > span { display: block; }
-.carte .titre { font-weight: 600; line-height: 1.35; }
-.carte .detail { margin-top: .35rem; font-size: .9rem; opacity: .85; }
-.carte .etiquettes { margin-top: .45rem; }
-.carte .etiquette { display: inline-block; margin-right: .3rem; padding: .05rem .45rem; border-radius: 1rem;
-                    font-size: .75rem; background: rgba(128,128,128,0.15); }
-.carte .lien { margin-top: .5rem; font-size: .85rem; color: #1746d1; }
+.carte .titre { font-weight: 700; font-size: 1.1rem; line-height: 1.3; }
+.carte .detail { margin-top: .4rem; }
+.carte .etiquettes { margin-top: .6rem; }
+.carte .etiquette { display: inline-block; margin-right: .3rem; padding: .1rem .7rem; border-radius: 1rem;
+                    font-size: .875rem; font-weight: 500; background: #fff; }
+.carte .etiquette:first-child { background: #14163a; color: #fff; }
+.carte .lien { margin-top: .7rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 640px) { .entete { grid-template-columns: 1fr; padding: 24px; }
+                            .entete .formes { grid-template-columns: repeat(4, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .carte { transition: none; } }
 </style>
 """
+
+
+def entete(photo: str) -> str:
+    """En-tête de la page, aux couleurs d'Altia. `photo` : adresse de l'image, choisie par nous."""
+    return (
+        '<div class="entete"><div><div class="logo">altia</div>'
+        '<div class="titre-page" role="heading" aria-level="1">Pose ta question aux offres</div>'
+        "La réponse cite les offres dont elle vient, ou te dit que l'information n'y est pas.</div>"
+        f'<div class="formes" aria-hidden="true"><img src="{photo}" alt="">'
+        '<span style="background:#ff6b4a;border-radius:0 0 0 100%"></span>'
+        '<span style="background:#b5e0ff;border-radius:0 100% 0 0"></span>'
+        '<span style="background:#ffb6d5;border-radius:50%"></span></div></div>'
+    )
 
 
 def ville(lieu: str) -> str:
@@ -48,8 +79,9 @@ def carte(source: dict) -> str:
     """
     e = lambda texte: html.escape(str(texte or ""), quote=True)  # noqa: E731
     etiquettes = [NOMS_DOMAINES.get(source.get("domaine"), source.get("domaine")), source.get("type_contrat")]
+    domaine = source.get("domaine") if source.get("domaine") in NOMS_DOMAINES else "autre"  # une classe connue, rien d'autre
     return (
-        f'<a class="carte" href="{e(lien_sur(source["url"]))}" target="_blank" rel="noopener noreferrer">'
+        f'<a class="carte {domaine}" href="{e(lien_sur(source["url"]))}" target="_blank" rel="noopener noreferrer">'
         f'<span class="titre"><span class="numero">{e(source["numero"])}</span>{e(source["titre"])}</span>'
         f'<span class="detail">{e(source["entreprise"]) or "Entreprise non précisée"} · {e(ville(source["lieu"]))}</span>'
         f'<span class="etiquettes">{"".join(f"<span class=etiquette>{e(t)}</span>" for t in etiquettes if t)}</span>'

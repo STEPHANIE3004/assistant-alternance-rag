@@ -7,8 +7,9 @@ gatherUsageStats = false  # aucune statistique d'utilisation envoyée à Streaml
 
 [theme]
 base = "light"
-primaryColor = "#1746d1"  # mêmes couleurs que la page Altia (site/style.css)
+primaryColor = "#2b49f5"  # mêmes couleurs que la page Altia (site/style.css)
 backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#eef3fe"
-textColor = "#111a33"
-baseRadius = "large"
+secondaryBackgroundColor = "#f1f2f8"
+textColor = "#14163a"
+baseRadius = "full"
+font = "Outfit:https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"

@@ -8,6 +8,7 @@ Deux modes :
 Lancement : streamlit run interface.py
 """
 
+import base64
 import os
 import sys
 from pathlib import Path
@@ -22,7 +23,7 @@ except ModuleNotFoundError:
     # Streamlit Community Cloud installe requirements.txt, pas le projet lui-même : on lit le code dans src/.
     sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
-from assistant_rag.affichage import NOMS_DOMAINES, STYLE, carte  # noqa: E402
+from assistant_rag.affichage import NOMS_DOMAINES, STYLE, carte, entete  # noqa: E402
 
 API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000")
 TOUS = "Tous"
@@ -143,12 +144,10 @@ def demander(question: str, domaine: str, contrat: str) -> tuple[dict | None, st
 
 # --- En-tête ---------------------------------------------------------------------------------------
 
+PHOTO = Path(__file__).resolve().parent / "site" / "img" / "ia.jpg"
 st.markdown(
-    '<div style="background:#eef3fe;border-radius:14px;padding:26px 30px;margin-bottom:18px">'
-    '<div style="font-weight:800;font-size:1.2rem">altia</div>'
-    '<h1 style="padding:6px 0 4px;font-weight:800">Pose ta question aux offres</h1>'
-    "La réponse cite les offres dont elle vient, ou te dit que l'information n'y est pas.</div>",
-    unsafe_allow_html=True,  # texte écrit par nous
+    entete("data:image/jpeg;base64," + base64.b64encode(PHOTO.read_bytes()).decode()),
+    unsafe_allow_html=True,  # texte et photo choisis par nous
 )
 
 if MODE_DEMO:
@@ -213,6 +212,6 @@ elif resultat := st.session_state.get("resultat"):
     if autres:
         with st.expander(f"Autres offres consultées ({len(autres)})"):
             for source in autres:
-                st.markdown(f"[{source['numero']}] [{source['titre']}]({source['url']}) — {source['entreprise']}")
+                st.markdown(f"[{source['numero']}] [{source['titre']}]({source['url']}), {source['entreprise']}")
     if resultat["modele"]:
         st.caption(f"Réponse rédigée par {resultat['modele']}.")
