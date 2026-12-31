@@ -340,3 +340,10 @@ def test_enregistrement(tmp_path):
 )
 def test_type_de_contrat_d_apres_le_titre(titre, attendu):
     assert collecte.classer_contrat(titre) == attendu
+
+
+def test_page_de_maintenance_donne_un_message_clair():
+    page = httpx.Response(200, html="<title>API Apprentissage – maintenance technique</title>")
+    client = httpx.Client(base_url=collecte.URL_API, transport=httpx.MockTransport(lambda requete: page))
+    with pytest.raises(collecte.ErreurCollecte, match="maintenance"):
+        collecte.lire_export(client, client, pause=lambda s: None)
