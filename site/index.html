@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Altia, les offres d'alternance surlignées</title>
-<meta name="claude:search" content="Altia, un lecteur d'offres d'alternance. On dépose un CV et la page surligne dans chaque offre les compétences déjà présentes en bleu et les manquantes en corail, avec un score expliqué. Style sobre blanc et bleu nuit, avec photos. Comparateur CV et offres, aide à la recherche d'emploi.">
-<meta name="description" content="Dépose ton CV : Altia surligne dans chaque offre d'alternance ce que tu as déjà et ce qu'il te manque. Gratuit, et ton CV reste sur ton appareil.">
+<meta name="claude:search" content="Altia, un lecteur d'offres d'alternance. On dépose un CV et la page surligne dans chaque offre les compétences déjà présentes en bleu et les manquantes en corail, avec un score expliqué. Mosaïque de photos et de formes colorées, une couleur par domaine. Comparateur CV et offres, aide à la recherche d'emploi.">
+<meta name="description" content="Dépose ton CV : Dépose ton CV. Altia lit les offres, surligne d'alternance ce que tu as déjà et ce qu'il te manque. Gratuit, et ton CV reste sur ton appareil.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,8 +18,8 @@
   </header>
   <section id="accueil" class="accueil large">
     <div class="intro">
-      <h1>Les alternances tech, lues avec ton CV.</h1>
-      <p>Altia surligne dans chaque offre <mark class="acquis">ce que tu as déjà</mark> et <mark class="manquant">ce qu'il te manque</mark>, puis classe les annonces selon ton profil.</p>
+      <h1>Trouve l'alternance tech qui te ressemble.</h1>
+      <p>Altia surligne dans chaque offre <mark class="acquis">ce que tu as déjà</mark> et <mark class="manquant">ce qu'il te manque</mark>, et te montre les meilleures d'abord.</p>
       <label class="depot" id="depot">
         <input type="file" id="fichier" accept=".pdf,.txt,application/pdf,text/plain">
         <strong>Dépose ton CV</strong>
@@ -28,8 +28,15 @@
       <button type="button" class="lien" id="exemple">Essayer avec un CV d'exemple</button>
       <p id="etat" role="status"></p>
     </div>
-    <div class="scene" aria-hidden="true">
-      <img src="img/equipe.jpg" alt="" width="1300" height="867">
+    <div class="mosaique" aria-hidden="true">
+      <img class="t1" src="img/groupe.jpg" alt="">
+      <span class="t2 bleu-vif"><b id="note-hero">88</b><small>sur 100</small></span>
+      <span class="t3 corail"></span>
+      <img class="t4" src="img/ia.jpg" alt="">
+      <span class="t5 ciel"></span>
+      <img class="t6" src="img/mains.jpg" alt="">
+      <span class="t7 rosee"></span>
+      <img class="t8" src="img/etudiants.jpg" alt="">
       <div class="fiche" id="apercu"></div>
     </div>
   </section>
@@ -47,7 +54,7 @@
       </form>
       <div class="lecture"><ol id="liste"></ol><div id="panneau"></div></div>
     </div>
-    <div class="rose"><div class="large manque">
+    <div class="besoin"><div class="large manque">
       <div><h2>Ce qu'il te manque le plus</h2><p>Les compétences absentes de ton CV que ces offres demandent le plus souvent.</p>
         <details><summary>Ce qu'Altia a lu dans ton CV</summary><ul id="lu"></ul></details></div>
       <ol id="manques"></ol>
@@ -59,7 +66,7 @@
     <ul id="tuiles"></ul>
   </section>
 
-  <section class="bleu"><div class="large pourquoi">
+  <section class="histoire"><div class="large pourquoi">
     <img src="img/obras.jpg" alt="Bras robotisé OBRAS en carton et servomoteurs, avec ses bacs de tri" loading="lazy" width="675" height="900">
     <div>
       <h2>Je l'ai construite pendant ma propre recherche d'alternance.</h2>

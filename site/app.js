@@ -95,9 +95,9 @@ function dessinerListe() {
   $("liste").replaceChildren(...resultats.slice(0, affichees).map((r, i) => {
     const o = r.offre;
     const b = el("button", { type: "button", "aria-expanded": String(i === choisie) },
-      el("span", { class: "note", "aria-label": r.assezInfo ? `Score ${r.score} sur 100` : "Offre trop vague pour un score" }, r.assezInfo ? String(r.score) : "?"),
+      el("span", { class: "note", style: `--n:${r.assezInfo ? r.score : 0}`, "aria-label": r.assezInfo ? `Score ${r.score} sur 100` : "Offre trop vague pour un score" }, r.assezInfo ? String(r.score) : "?"),
       el("span", {}, el("b", {}, titre(o)), el("small", {}, [o.entreprise, ville(o.lieu)].filter(Boolean).join(", ")),
-        el("small", { class: "compte" }, r.assezInfo ? `${r.acquises.length} compétence${r.acquises.length > 1 ? "s" : ""} sur ${r.acquises.length + r.manquantes.length}` : "Aucune compétence citée")));
+        el("span", { class: "puces" }, el("i", { class: "domaine" }, DOMAINES[o.domaine]), ...r.acquises.slice(0, 3).map((n) => el("i", { class: "oui" }, n)), ...r.manquantes.slice(0, 1).map((n) => el("i", { class: "non" }, n)))));
     b.onclick = () => choisir(i === choisie && !large.matches ? -1 : i);
     return el("li", { class: o.domaine }, b);
   }));
@@ -153,8 +153,8 @@ function carte(r) {
   if (verifier.length) notes.push(el("li", {}, el("b", {}, "À demander"), `${verifier.join(", ").replace(/, ([^,]*)$/, " et $1")}`));
   const lien = /^https?:\/\//.test(o.url || "") ? o.url : LBA;
   const attendues = o.competences_attendues || [];
-  return el("article", { class: "offre" },
-    el("h3", {}, titre(o)), el("p", { class: "meta" }, infos.join(", ")),
+  return el("article", { class: `offre ${o.domaine}` },
+    el("div", { class: "tete" }, el("h3", {}, titre(o)), el("p", { class: "meta" }, infos.join(", "))),
     notes.length ? el("ul", { class: "notes" }, ...notes) : null,
     el("p", { class: "texte" }, ...surligner(o.description, r.passages)),
     attendues.length ? el("p", { class: "attendues" }, `Compétences attendues : ${attendues.join(", ")}`) : null,
@@ -181,12 +181,13 @@ lireDonnees.then(({ meta, offres }) => {
     if (!ligne) continue;
     const d = texte.indexOf(ligne);
     const ici = r.passages.filter((x) => x.debut >= d && x.fin <= d + ligne.length).map((x) => ({ ...x, debut: x.debut - d, fin: x.fin - d }));
-    $("apercu").append(el("b", {}, titre(r.offre)), el("p", {}, ...surligner(ligne, ici).map((m, i) => (i ? m : m.replace(/^[-*•\s]+/, "")))), el("span", { class: "note" }, String(r.score)));
+    $("apercu").append(el("b", {}, titre(r.offre)), el("p", {}, ...surligner(ligne, ici).map((m, i) => (i ? m : m.replace(/^[-*•\s]+/, "")))));
+    $("note-hero").textContent = r.score;
     break;
   }
   if (!$("apercu").childNodes.length) $("apercu").remove();
   const nb = (d) => offres.filter((o) => o.domaine === d).length;
-  $("tuiles").replaceChildren(...["data", "ia", "embarque", "software"].map((d) => el("li", {}, el("img", { src: `img/${d === "software" ? "logiciel" : d}.jpg`, alt: "", loading: "lazy", width: 700, height: 467 }), el("b", {}, DOMAINES[d]), el("span", {}, `${nb(d)} offre${nb(d) > 1 ? "s" : ""}`))));
+  $("tuiles").replaceChildren(...["data", "ia", "embarque", "software"].map((d) => el("li", { class: d }, el("img", { src: `img/${d === "software" ? "logiciel" : d}.jpg`, alt: "", loading: "lazy", width: 700, height: 467 }), el("b", {}, DOMAINES[d]), el("span", {}, `${nb(d)} offre${nb(d) > 1 ? "s" : ""}`))));
   if (meta.fictif) $("source").textContent = `Version d'essai : ${offres.length} offres fictives, écrites pour la démonstration.`;
   else $("source").append(`${offres.length} offres tech, collectées le ${new Date(meta.date_export).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}. Données : `, el("a", { href: LBA }, "La bonne alternance"), ".");
 }).catch((e) => { console.error(e); dire("Les offres n'ont pas pu être chargées. Recharge la page."); });
