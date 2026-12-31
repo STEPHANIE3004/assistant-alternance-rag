@@ -12,19 +12,19 @@ NOMS_DOMAINES = {"data": "Data", "ia": "IA", "embarque": "Embarqué", "software"
 
 STYLE = """
 <style>
-.carte { display: block; height: 100%; padding: 0.9rem 1rem; margin-bottom: 0.8rem; border-radius: 0.6rem;
-         border: 1px solid rgba(128,128,128,0.35); text-decoration: none !important; color: inherit !important;
+.carte { display: block; height: 100%; padding: 0.9rem 1rem; margin-bottom: 0.8rem; border-radius: 0.9rem;
+         border: 2px solid #17130c; text-decoration: none !important; color: inherit !important;
          transition: border-color .15s, box-shadow .15s; }
-.carte:hover { border-color: #4f6bed; box-shadow: 0 2px 10px rgba(79,107,237,0.18); }
+.carte:hover { border-color: #2340d9; box-shadow: 0 2px 10px rgba(35,64,217,0.18); }
 .carte .numero { display: inline-block; min-width: 1.6rem; padding: 0 .35rem; margin-right: .4rem; border-radius: .35rem;
-                 background: #4f6bed; color: white; font-weight: 600; text-align: center; font-size: .85rem; }
+                 background: #2340d9; color: white; font-weight: 600; text-align: center; font-size: .85rem; }
 .carte > span { display: block; }
 .carte .titre { font-weight: 600; line-height: 1.35; }
 .carte .detail { margin-top: .35rem; font-size: .9rem; opacity: .85; }
 .carte .etiquettes { margin-top: .45rem; }
 .carte .etiquette { display: inline-block; margin-right: .3rem; padding: .05rem .45rem; border-radius: 1rem;
                     font-size: .75rem; background: rgba(128,128,128,0.15); }
-.carte .lien { margin-top: .5rem; font-size: .85rem; color: #4f6bed; }
+.carte .lien { margin-top: .5rem; font-size: .85rem; color: #2340d9; }
 </style>
 """
 

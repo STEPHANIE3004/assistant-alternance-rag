@@ -83,6 +83,9 @@ export function departement(lieu) {
 
 const mois = (iso) => { const d = new Date(iso); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
 
+// En dessous, l'offre cite trop peu de compétences pour donner tous les points : une seule reconnue ne suffit pas.
+const POIDS_MINIMAL = 4;
+
 // souhaits : { domaines: [], duree: 24, debut: "2027-09", rythme: [2, 2], zone: "france" | "idf" | "75" }
 export function comparer(cv, offre, souhaits) {
   const texte = offre.description || "";
@@ -95,10 +98,11 @@ export function comparer(cv, offre, souhaits) {
   const total = demandees.reduce((s, n) => s + poids(n), 0);
 
   const criteres = [];
-  // points = null : l'offre ne donne pas l'information. Le critère est retiré du calcul, et on le dit.
-  const ajouter = (nom, max, points, detail) => criteres.push({ nom, max, points, detail });
-  ajouter("Compétences", 40, total ? (40 * acquises.reduce((s, n) => s + poids(n), 0)) / total : null,
-    total ? `${acquises.length} sur ${demandees.length} reconnues dans ton CV` : "aucune compétence technique reconnue dans l'offre");
+  // points = null : l'offre ne donne pas l'information. On compte la moitié des points et on le signale :
+  // une offre vague ne doit ni gagner sur une offre complète, ni être éliminée.
+  const ajouter = (nom, max, points, detail) => criteres.push({ nom, max, points: points ?? max / 2, precise: points !== null, detail });
+  ajouter("Compétences", 40, total ? (40 * acquises.reduce((s, n) => s + poids(n), 0)) / Math.max(total, POIDS_MINIMAL) : 0,
+    total ? `${acquises.length} sur ${demandees.length} dans ton CV${total < POIDS_MINIMAL ? ", mais l'offre en cite trop peu pour conclure" : ""}` : "aucune compétence technique reconnue dans l'offre");
   const dansDomaine = souhaits.domaines.includes(offre.domaine);
   ajouter("Domaine", 20, dansDomaine ? 20 : 0, `${DOMAINES[offre.domaine] || "Autre"}${dansDomaine ? "" : ", hors de tes domaines"}`);
   if (offre.duree_mois) {
@@ -124,14 +128,14 @@ export function comparer(cv, offre, souhaits) {
     ajouter("Lieu", 15, ok ? 15 : proche ? 10 : 0, offre.lieu || "non précisé");
   }
 
-  const connus = criteres.filter((c) => c.points !== null);
-  const score = Math.round((100 * connus.reduce((s, c) => s + c.points, 0)) / connus.reduce((s, c) => s + c.max, 0));
+  const score = Math.round(criteres.reduce((s, c) => s + c.points, 0));
+  const aVerifier = criteres.filter((c) => !c.precise).map((c) => c.nom);
 
   const passages = [];
   for (const [nom, places] of dansTexte) for (const [debut, fin] of places) passages.push({ debut, fin, nom, type: cv.competences.has(nom) ? "acquis" : "manquant" });
   if (rythme) passages.push({ debut: rythme.debut, fin: rythme.fin, nom: "Rythme", type: criteres.find((c) => c.nom === "Rythme").points === 10 ? "acquis" : "manquant" });
 
-  return { offre, score, criteres, acquises, manquantes, passages: sansChevauchement(passages), assezInfo: total > 0 };
+  return { offre, score, criteres, aVerifier, acquises, manquantes, passages: sansChevauchement(passages), assezInfo: total > 0 };
 }
 
 // Deux compétences peuvent partager des mots (« Linux embarqué » et « Linux ») : le passage le plus long gagne.

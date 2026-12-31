@@ -20,12 +20,15 @@ test("C, C++ et C# sont distingués", () => {
   assert.deepEqual(noms("Développer en C++"), ["C++"]);
   assert.deepEqual(noms("Développer en C#"), ["C# / .NET"]);
   assert.deepEqual(noms("C'est un poste en R&D, permis B ou C.E."), []);
+  assert.deepEqual(noms("Vous serez au cœur des projets"), []);
 });
 test("pas de faux amis", () => {
   assert.deepEqual(noms("Vous créez un tableau de bord"), []);
   assert.deepEqual(noms("Un environnement réactif, vous pouvez (can) progresser"), []);
   assert.deepEqual(noms("Développeur JavaScript"), ["JavaScript"]);
   assert.deepEqual(noms("Profil GitHub apprécié"), []);
+  assert.deepEqual(noms("Tableau de bord RH en temps réel"), []);
+  assert.deepEqual(noms("Logiciels à forte contrainte temps réel"), ["Temps réel"]);
 });
 test("variantes et synonymes", () => {
   assert.deepEqual(noms("PostgreSQL"), ["SQL"]);
@@ -50,17 +53,23 @@ test("le CV donne la preuve de chaque compétence", () => {
   assert.match(cv.competences.get("Python"), /7 693 offres/);
 });
 test("score parfait quand tout correspond", () => {
-  const r = comparer(lireCv("Python et SQL"), offre({ description: "Python et SQL. 2 semaines école / 2 semaines entreprise" }), S);
+  const r = comparer(lireCv("Python et SQL"), offre({ competences_attendues: ["Python", "SQL"], description: "Python et SQL. 2 semaines école / 2 semaines entreprise" }), S);
   assert.equal(r.score, 100);
 });
-test("une information absente ne compte ni pour ni contre", () => {
+test("une information absente donne la moitié des points et se signale", () => {
   const r = comparer(lireCv("Python"), offre({ description: "Python", duree_mois: null, debut: null }), S);
-  assert.equal(r.score, 100);
-  assert.equal(r.criteres.find((c) => c.nom === "Rythme").points, null);
+  assert.equal(r.criteres.find((c) => c.nom === "Rythme").points, 5);
+  assert.deepEqual(r.aVerifier, ["Durée", "Date de début", "Rythme"]);
+});
+test("une offre vague ne dépasse pas une offre complète", () => {
+  const cv = lireCv("Python SQL Power BI Docker");
+  const vague = comparer(cv, offre({ description: "Python", duree_mois: null, debut: null }), S);
+  const complete = comparer(cv, offre({ competences_attendues: ["Python", "SQL"], description: "Power BI" }), S);
+  assert.ok(vague.score < 60 && complete.score > 90);
 });
 test("titre et compétences attendues comptent double", () => {
-  const r = comparer(lireCv("Python"), offre({ competences_attendues: ["Python"], description: "Python, Spark" }), S);
-  assert.ok(Math.abs(r.criteres[0].points - (40 * 2) / 3) < 1e-9);
+  const r = comparer(lireCv("Python"), offre({ competences_attendues: ["Python"], description: "Python, Spark, Airflow" }), S);
+  assert.equal(r.criteres[0].points, 20);
 });
 test("surlignages sans chevauchement et bien typés", () => {
   const r = comparer(lireCv("Linux"), offre({ domaine: "embarque", description: "Linux embarqué avec Yocto" }), S);

@@ -39,7 +39,7 @@ def secret(nom: str) -> str | None:
 
 MODE_DEMO = (os.environ.get("MODE_DEMO") or secret("MODE_DEMO") or "").strip().lower() in ("1", "oui", "true")
 
-st.set_page_config(page_title="Assistant alternance", page_icon="🎓", layout="centered")
+st.set_page_config(page_title="Altia, pose ta question", page_icon="🖍️", layout="centered")
 st.markdown(STYLE, unsafe_allow_html=True)  # style des cartes, écrit par nous : pas de contenu extérieur
 
 # Streamlit sert sa page avec lang="en" : le navigateur la croit en anglais et propose de la « traduire »
@@ -110,7 +110,7 @@ def demander_demo(question: str, domaine: str | None, contrat: str | None) -> tu
         return None, f"Limite de la démo atteinte : {QUESTIONS_PAR_SESSION} questions par visite."
     if not services["quota"].prendre():
         minutes = max(1, round(services["quota"].attente() / 60))
-        return None, f"La démo a reçu beaucoup de questions : réessayez dans {minutes} min."
+        return None, f"La démo a reçu beaucoup de questions : réessaie dans {minutes} min."
     st.session_state.questions_posees = posees + 1
     try:
         return repondre(question, services["collection"], services["encodeur"], services["llm"],
@@ -141,8 +141,13 @@ def demander(question: str, domaine: str, contrat: str) -> tuple[dict | None, st
 
 # --- En-tête ---------------------------------------------------------------------------------------
 
-st.title("🎓 Assistant alternance")
-st.caption("Posez une question sur les offres d'alternance : la réponse cite les offres dont elle vient.")
+st.markdown(
+    '<div style="background:#ffd60a;border-radius:18px;padding:26px 30px;margin-bottom:18px">'
+    '<div style="font-weight:800;font-size:1.2rem">altia</div>'
+    '<h1 style="padding:6px 0 4px;font-weight:800">Pose ta question aux offres</h1>'
+    "La réponse cite les offres dont elle vient, ou te dit que l'information n'y est pas.</div>",
+    unsafe_allow_html=True,  # texte écrit par nous
+)
 
 if MODE_DEMO:
     st.info(
@@ -163,7 +168,7 @@ else:
 
 with st.form("question"):
     question = st.text_input(
-        "Votre question", placeholder="Ex. : Quelles alternances en data à Paris ?", max_chars=500
+        "Ta question", placeholder="Ex. : Quelles alternances en data à Paris ?", max_chars=500
     )
     colonne_domaine, colonne_contrat = st.columns(2)
     domaine = colonne_domaine.selectbox(
