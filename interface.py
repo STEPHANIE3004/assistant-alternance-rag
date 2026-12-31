@@ -72,10 +72,10 @@ def sante() -> dict | None:
         return None
 
 
-@st.cache_resource(show_spinner="Chargement du modèle et des offres…")
+@st.cache_resource(show_spinner="Chargement du modèle et des offres…", ttl="12h")  # relit les offres du moment
 def services_demo() -> dict:
     """Mode démo : modèle d'embeddings, index fictif et client LLM, chargés une fois pour tous les visiteurs."""
-    from assistant_rag.demo import Quota, preparer_index_demo
+    from assistant_rag.demo import Quota, offres_du_moment, preparer_index_demo
     from assistant_rag.indexation import EncodeurE5
     from assistant_rag.llm import ErreurLLM, depuis_env
 
@@ -87,7 +87,7 @@ def services_demo() -> dict:
             os.environ[cle] = valeur
     load_dotenv(Path(__file__).resolve().parent / ".env")  # ne remplace pas ce qui vient des secrets
     encodeur = EncodeurE5()
-    collection, offres = preparer_index_demo(encodeur)
+    collection, offres = preparer_index_demo(encodeur, offres_du_moment())
     services = {"encodeur": encodeur, "collection": collection, "offres": offres, "quota": Quota()}
     try:
         services["llm"], services["probleme_llm"] = depuis_env(), None

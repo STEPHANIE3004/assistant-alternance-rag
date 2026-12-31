@@ -9,6 +9,7 @@ qu'un visiteur ne puisse pas épuiser les limites gratuites du fournisseur.
 """
 
 import json
+import os
 import threading
 import time
 from collections import deque
@@ -16,6 +17,7 @@ from datetime import datetime
 from pathlib import Path
 
 import chromadb
+import httpx
 
 from assistant_rag.decoupage import decouper_offre
 from assistant_rag.indexation import Encodeur, IndexIncompatible, indexer, ouvrir_index
@@ -24,6 +26,7 @@ RACINE = Path(__file__).resolve().parents[2]
 OFFRES_FICTIVES = RACINE / "data" / "exemple" / "offres.json"
 INDEX_FICTIF = RACINE / "data" / "chroma_exemple"
 OFFRES_SITE = RACINE / "site" / "offres.json"
+OFFRES_EN_LIGNE = "https://stephanie3004.github.io/assistant-alternance-rag/offres.json"
 INDEX_SITE = RACINE / "data" / "chroma_site"
 
 QUESTIONS_PAR_SESSION = 5  # par visiteur (onglet du navigateur)
@@ -55,6 +58,27 @@ def preparer_index_demo(
     indexer(extraits, collection, encodeur)
     lisible = datetime.fromisoformat(date).strftime("%d/%m/%Y") if date else "date inconnue"
     return collection, {"nombre": len(offres), "fictif": meta["fictif"], "date": lisible}
+
+
+def offres_du_moment(dossier: Path = RACINE / "data", client: httpx.Client | None = None) -> Path:
+    """Fichier d'offres de la page de questions : celles de la page Altia en ligne, sinon celles du dépôt.
+
+    Les vraies offres ne sont pas dans le dépôt : elles sont lues sur la page publiée. Sans
+    LLM_OFFRES_REELLES=oui, on reste sur les offres fictives, que le garde-fou laisse passer.
+    """
+    if os.environ.get("LLM_OFFRES_REELLES", "").strip().lower() != "oui":
+        return OFFRES_SITE
+    try:
+        reponse = (client or httpx).get(OFFRES_EN_LIGNE, timeout=20)
+        reponse.raise_for_status()
+        if not reponse.json()["offres"]:
+            return OFFRES_SITE
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        return OFFRES_SITE  # la page de questions reste utilisable même si l'autre page ne répond pas
+    dossier.mkdir(parents=True, exist_ok=True)
+    fichier = dossier / "offres_en_ligne.json"
+    fichier.write_bytes(reponse.content)
+    return fichier
 
 
 class Quota:

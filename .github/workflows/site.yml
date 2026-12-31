@@ -1,19 +1,31 @@
-# Met la page Altia (dossier site/) en ligne sur GitHub Pages.
-# Lancement à la main seulement (onglet Actions) : rien n'est publié sans le vouloir.
+# Récupère les offres du moment et met la page Altia (dossier site/) en ligne sur GitHub Pages.
+# Les vraies offres sont publiées avec la page, mais jamais enregistrées dans le dépôt.
+# Si la collecte échoue (API en maintenance, clé expirée), rien n'est publié : la page en ligne ne change pas.
 name: Publier la page Altia
 
 on:
+  schedule:
+    - cron: "37 9 * * 1,4" # lundi et jeudi, vers 10 h 30 à Paris (11 h 30 l'été)
   workflow_dispatch:
+    inputs:
+      offres:
+        description: "Offres à publier"
+        type: choice
+        options: [reelles, exemple]
+        default: reelles
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
+concurrency:
+  group: page-altia
+
 jobs:
   publier:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
@@ -23,9 +35,24 @@ jobs:
         with:
           node-version: 22
       - run: npm test --prefix site
+      - uses: actions/setup-python@v5
+        if: inputs.offres != 'exemple'
+        with:
+          python-version: "3.13"
+      - name: Récupérer les offres de La bonne alternance
+        if: inputs.offres != 'exemple'
+        env:
+          LBA_API_KEY: ${{ secrets.LBA_API_KEY }} # secret du dépôt : jamais affiché, jamais dans le code
+          PYTHONPATH: src
+        run: |
+          python -m pip install -q $(sed -nE 's/^((httpx|ijson|python-dotenv)==[^ ]+).*/\1/p' requirements.txt)
+          test -n "$LBA_API_KEY" || { echo "Secret LBA_API_KEY absent : à ajouter dans Settings, Secrets and variables, Actions."; exit 1; }
+          python scripts/recuperer_offres.py
+          python scripts/preparer_site.py --minimum 20
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+          retention-days: 1
       - id: pages
         uses: actions/deploy-pages@v4

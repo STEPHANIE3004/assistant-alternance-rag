@@ -39,8 +39,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--source", type=Path, default=RACINE / "data" / "brut" / "offres.json")
     parser.add_argument("--sortie", type=Path, default=RACINE / "site" / "offres.json")
+    parser.add_argument("--minimum", type=int, default=1, help="refuse de publier s'il y a moins d'offres que cela")
     args = parser.parse_args()
     site = preparer(json.loads(args.source.read_text(encoding="utf-8")))
+    if len(site["offres"]) < args.minimum:
+        raise SystemExit(f"{len(site['offres'])} offres seulement (minimum {args.minimum}) : rien n'est écrit.")
     args.sortie.write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(site['offres'])} offres écrites dans {args.sortie}")
 
