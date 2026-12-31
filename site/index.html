@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Altia, les offres d'alternance surlignées</title>
 <meta name="claude:search" content="Altia, un lecteur d'offres d'alternance. On dépose un CV et la page surligne dans chaque offre les compétences déjà présentes en bleu et les manquantes en corail, avec un score expliqué. Mosaïque de photos et de formes colorées, une couleur par domaine. Comparateur CV et offres, aide à la recherche d'emploi.">
-<meta name="description" content="Dépose ton CV : Dépose ton CV. Altia lit les offres, surligne d'alternance ce que tu as déjà et ce qu'il te manque. Gratuit, et ton CV reste sur ton appareil.">
+<meta name="description" content="Dépose ton CV : Altia surligne dans chaque offre d'alternance tech ce que tu as déjà et ce qu'il te manque. Gratuit, et ton CV reste sur ton appareil.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Altia, trouve l'alternance tech qui te ressemble">
+<meta property="og:description" content="Dépose ton CV : Altia surligne dans chaque offre d'alternance tech ce que tu as déjà et ce qu'il te manque. Gratuit, et ton CV reste sur ton appareil.">
+<meta property="og:image" content="https://stephanie3004.github.io/assistant-alternance-rag/img/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -16,9 +22,9 @@
     <a class="logo" href="#accueil">altia</a>
     <nav><a href="#methode">Méthode</a><a href="https://assistant-alternance.streamlit.app">Poser une question</a><a href="https://github.com/STEPHANIE3004/assistant-alternance-rag">Code</a></nav>
   </header>
-  <section id="accueil" class="accueil large">
+  <section id="accueil" class="accueil large" aria-labelledby="titre">
     <div class="intro">
-      <h1>Trouve l'alternance tech qui te ressemble.</h1>
+      <h1 id="titre">Trouve l'alternance tech qui te ressemble.</h1>
       <p>Altia surligne dans chaque offre <mark class="acquis">ce que tu as déjà</mark> et <mark class="manquant">ce qu'il te manque</mark>, et te montre les meilleures d'abord.</p>
       <label class="depot" id="depot">
         <input type="file" id="fichier" accept=".pdf,.txt,application/pdf,text/plain">
@@ -45,6 +51,7 @@
   <section id="resultats" hidden>
     <div class="large">
       <h2 id="titre-resultats" tabindex="-1"></h2>
+      <p id="vagues"></p>
       <form id="souhaits">
         <fieldset><legend>Domaines</legend><span id="domaines"></span></fieldset>
         <label>Durée <select name="duree"><option value="12">12 mois</option><option value="24" selected>24 mois</option><option value="36">36 mois</option></select></label>

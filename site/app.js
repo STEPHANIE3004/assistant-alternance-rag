@@ -1,4 +1,4 @@
-import { DOMAINES, classer, competencesATravailler, lireCv } from "./moteur.js";
+import { ouvertes, DOMAINES, classer, competencesATravailler, lireCv } from "./moteur.js";
 
 const $ = (id) => document.getElementById(id);
 const LBA = "https://labonnealternance.apprentissage.beta.gouv.fr";
@@ -17,7 +17,7 @@ Tableau de bord des ventes avec Power BI, alimenté par des requêtes SQL
 Station météo sur STM32 programmée en C, capteurs lus en I2C
 Compétences : Python, SQL, pandas, C, Git, Linux`;
 
-const lireDonnees = fetch("offres.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const lireDonnees = fetch("offres.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => ({ ...d, offres: ouvertes(d.offres) }));
 let cv = null;
 let affichees = PAR_PAGE;
 
@@ -48,7 +48,7 @@ async function recevoir(fichier) {
 }
 
 async function demarrer(texte) {
-  if (texte.trim().length < 40) return dire("Ce PDF ne contient pas de texte, c'est sans doute une image. Exporte ton CV depuis Word ou Canva.");
+  if (texte.trim().length < 40) return dire("Altia ne trouve presque aucun texte dans ce fichier. Si ton CV est une image, exporte-le en PDF depuis Word ou Canva.");
   cv = lireCv(texte);
   if (!cv.competences.size) return dire("Aucune compétence technique reconnue dans ce CV. Altia couvre la data, l'IA, l'embarqué et le logiciel.");
   dire("");
@@ -73,15 +73,14 @@ function souhaits() {
 }
 
 const large = matchMedia("(min-width: 900px)");
-let resultats = [], manques = [], choisie = 0;
+let resultats = [], tous = [], manques = [], choisie = 0, voirVagues = false;
 
 async function afficher() {
   const { offres } = await lireDonnees;
   const s = souhaits();
-  resultats = classer(cv, offres, s).filter((r) => s.domaines.includes(r.offre.domaine));
-  manques = competencesATravailler(resultats, s);
-  choisie = 0;
-  $("titre-resultats").textContent = !s.domaines.length ? "Coche au moins un domaine" : resultats.length === 1 ? "1 offre lue, voici son score" : `${resultats.length} offres lues, les meilleures d'abord`;
+  tous = classer(cv, offres, s).filter((r) => s.domaines.includes(r.offre.domaine));
+  manques = competencesATravailler(tous, s);
+  trier();
   const plus = manques[0]?.nb;
   $("manques").replaceChildren(...manques.slice(0, 6).map((m) => {
     const barre = el("i"); barre.style.width = `${(100 * m.nb) / plus}%`;
@@ -89,6 +88,23 @@ async function afficher() {
   }));
   if (!manques.length) $("manques").append(el("li", {}, "Rien à signaler sur ces offres."));
   dessinerListe();
+}
+
+// Une offre qui ne cite aucun outil n'a pas de score, mais elle peut convenir : elle a sa propre liste au lieu de finir en bas.
+function trier() {
+  const vagues = tous.filter((r) => !r.assezInfo), notees = tous.filter((r) => r.assezInfo);
+  if (!vagues.length) voirVagues = false;
+  if (!notees.length && vagues.length) voirVagues = true;
+  resultats = voirVagues ? vagues : notees;
+  choisie = 0;
+  const n = resultats.length, s = n > 1 ? "s" : "";
+  $("titre-resultats").textContent = !tous.length ? "Coche au moins un domaine" : voirVagues ? `${n} offre${s} à lire toi-même` : n === 1 ? "1 offre lue, voici son score" : `${n} offres lues, les meilleures d'abord`;
+  $("vagues").replaceChildren();
+  if (!vagues.length || !notees.length) return;
+  const b = el("button", { type: "button", class: "lien" }, voirVagues ? "Revenir aux offres notées" : "Les voir");
+  b.onclick = () => { voirVagues = !voirVagues; affichees = PAR_PAGE; trier(); dessinerListe(); $("titre-resultats").focus({ preventScroll: true }); };
+  const v = vagues.length;
+  $("vagues").append(voirVagues ? "Elles ne citent aucun outil, donc Altia ne peut pas les noter. " : `${v} autre${v > 1 ? "s" : ""} offre${v > 1 ? "s ne citent" : " ne cite"} aucun outil : Altia ne peut pas ${v > 1 ? "les" : "la"} noter. `, b);
 }
 
 function dessinerListe() {

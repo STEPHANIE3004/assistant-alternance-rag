@@ -60,3 +60,7 @@ jobs:
           done
           docker logs api
           exit 1
+      - name: Vérifier que l'interface s'affiche sans erreur
+        # AppTest exécute la page pour de vrai : un fichier absent de l'image fait échouer cette étape.
+        run: |
+          docker run --rm assistant-alternance-rag python -c "from streamlit.testing.v1 import AppTest; p = AppTest.from_file('interface.py', default_timeout=60).run(); assert not p.exception, p.exception"

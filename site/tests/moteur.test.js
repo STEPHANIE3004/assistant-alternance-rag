@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { classer, comparer, competencesATravailler, departement, lireCv, lireDebut, lireRythme, normaliser, sansChevauchement, trouverCompetences } from "../moteur.js";
+import { ouvertes, classer, comparer, competencesATravailler, departement, lireCv, lireDebut, lireRythme, normaliser, sansChevauchement, trouverCompetences } from "../moteur.js";
 
 const noms = (t) => [...trouverCompetences(t).keys()];
 const S = { domaines: ["data", "ia"], duree: 24, debut: "2027-09", rythme: [2, 2], zone: "france" };
@@ -100,4 +100,9 @@ test("offres d'exemple : un profil data place une offre data en tête", () => {
   const rs = classer(cv, offres, S);
   assert.equal(rs[0].offre.domaine, "data");
   for (const r of rs) for (const p of r.passages) assert.ok(p.fin <= r.offre.description.length);
+});
+
+test("une offre expirée disparaît, une offre sans date reste", () => {
+  const offres = [{ id: "a", date_expiration: "2027-01-10T00:00:00Z" }, { id: "b", date_expiration: null }, { id: "c", date_expiration: "2027-02-01T00:00:00Z" }];
+  assert.deepEqual(ouvertes(offres, new Date("2027-01-15")).map((o) => o.id), ["b", "c"]);
 });

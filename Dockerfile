@@ -22,6 +22,8 @@ RUN pip install --no-deps -e .
 
 COPY scripts ./scripts
 COPY data/exemple ./data/exemple
+# La page Altia : l'interface utilise sa photo, et ses offres en mode démo.
+COPY site ./site
 COPY .streamlit ./.streamlit
 COPY interface.py ./
 

@@ -65,3 +65,4 @@ footer{background:var(--encre);color:#fff;padding-block:30px;font-size:15px}foot
 @media(max-width:899px){.accueil,.lecture,.manque,.pourquoi,.regles{grid-template-columns:minmax(0,1fr)}.regles{gap:14px}.mosaique{gap:7px}.mosaique .fiche{left:0;bottom:-46px;width:88%;padding:14px 18px}.accueil{padding-bottom:84px}#tuiles{grid-template-columns:1fr 1fr;gap:20px 14px}#panneau{display:none}#liste .offre{border:2px solid var(--filet);border-radius:24px;overflow:hidden;margin-top:8px}.notes li{grid-template-columns:96px 1fr}#manques li{grid-template-columns:112px 1fr 104px;font-size:15px}.points{flex-wrap:wrap}.points span{flex:1 1 28%!important}}
 @media(max-width:420px){.barre nav a:last-child{display:none}.barre nav{gap:14px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+#vagues{margin:10px 0 0;font-size:17px}#vagues:empty{display:none}

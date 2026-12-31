@@ -160,6 +160,11 @@ export function sansChevauchement(passages) {
   return gardes.sort((a, b) => a.debut - b.debut);
 }
 
+// Offres encore ouvertes ce jour-là : la page garde la même collecte plusieurs jours, des offres expirent entre-temps.
+export function ouvertes(offres, jour = new Date()) {
+  return offres.filter((o) => !o.date_expiration || new Date(o.date_expiration) >= jour);
+}
+
 export function classer(cv, offres, souhaits) {
   return offres
     .filter((o) => o.type_contrat !== "stage")
