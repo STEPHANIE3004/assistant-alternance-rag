@@ -285,7 +285,15 @@ def _adresse_export(client: httpx.Client, pause: Callable[[float], None]) -> dic
             pause(2**essai)
             continue
         if reponse.status_code == 200:
-            return reponse.json()
+            try:
+                return reponse.json()
+            except ValueError:
+                # Pendant une maintenance, l'API répond 200 avec une page web à la place des données.
+                raise ErreurCollecte(
+                    "L'API La bonne alternance n'a pas renvoyé de données : elle est sans doute en maintenance. "
+                    "Regarde https://api.apprentissage.beta.gouv.fr/fr, puis relance plus tard. "
+                    "Le fichier existant n'est pas modifié."
+                ) from None
         if reponse.status_code in (401, 403):
             raise ErreurCollecte("Clé API refusée : vérifie LBA_API_KEY dans le fichier .env (clé expirée ?).")
         if reponse.status_code != 429 and reponse.status_code < 500:

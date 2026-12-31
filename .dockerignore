@@ -16,4 +16,6 @@ evaluation/questions.jsonl
 .pytest_cache/
 *.egg-info/
 docs/
+site/vendor/
+site/tests/
 tests/

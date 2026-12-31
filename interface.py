@@ -3,11 +3,12 @@
 Deux modes :
 - normal : elle interroge l'API, qui tourne à côté (adresse dans la variable API_URL) ;
 - démo (MODE_DEMO=1, en variable d'environnement ou dans les secrets Streamlit) : elle fait tout
-  elle-même, sur les 19 offres fictives, avec un quota de questions. C'est le mode de la démo en ligne.
+  elle-même, sur les offres de la page Altia, avec un quota de questions. C'est le mode de la démo en ligne.
 
 Lancement : streamlit run interface.py
 """
 
+import base64
 import os
 import sys
 from pathlib import Path
@@ -22,7 +23,7 @@ except ModuleNotFoundError:
     # Streamlit Community Cloud installe requirements.txt, pas le projet lui-même : on lit le code dans src/.
     sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
-from assistant_rag.affichage import NOMS_DOMAINES, STYLE, carte  # noqa: E402
+from assistant_rag.affichage import NOMS_DOMAINES, STYLE, carte, entete  # noqa: E402
 
 API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000")
 TOUS = "Tous"
@@ -39,7 +40,7 @@ def secret(nom: str) -> str | None:
 
 MODE_DEMO = (os.environ.get("MODE_DEMO") or secret("MODE_DEMO") or "").strip().lower() in ("1", "oui", "true")
 
-st.set_page_config(page_title="Assistant alternance", page_icon="🎓", layout="centered")
+st.set_page_config(page_title="Altia, pose ta question", page_icon="🔎", layout="centered")
 st.markdown(STYLE, unsafe_allow_html=True)  # style des cartes, écrit par nous : pas de contenu extérieur
 
 # Streamlit sert sa page avec lang="en" : le navigateur la croit en anglais et propose de la « traduire »
@@ -71,22 +72,23 @@ def sante() -> dict | None:
         return None
 
 
-@st.cache_resource(show_spinner="Chargement du modèle et des offres fictives…")
+@st.cache_resource(show_spinner="Chargement du modèle et des offres…")
 def services_demo() -> dict:
     """Mode démo : modèle d'embeddings, index fictif et client LLM, chargés une fois pour tous les visiteurs."""
-    from assistant_rag.demo import Quota, preparer_index_fictif
+    from assistant_rag.demo import Quota, preparer_index_demo
     from assistant_rag.indexation import EncodeurE5
     from assistant_rag.llm import ErreurLLM, depuis_env
 
     from dotenv import load_dotenv
 
     # La clé vient des secrets Streamlit (démo en ligne) ou du fichier .env (essai sur son poste).
-    for cle in ("LLM_FOURNISSEUR", "LLM_URL", "LLM_MODELE", "LLM_API_KEY"):
+    for cle in ("LLM_FOURNISSEUR", "LLM_URL", "LLM_MODELE", "LLM_API_KEY", "LLM_OFFRES_REELLES"):
         if cle not in os.environ and (valeur := secret(cle)):
             os.environ[cle] = valeur
     load_dotenv(Path(__file__).resolve().parent / ".env")  # ne remplace pas ce qui vient des secrets
     encodeur = EncodeurE5()
-    services = {"encodeur": encodeur, "collection": preparer_index_fictif(encodeur), "quota": Quota()}
+    collection, offres = preparer_index_demo(encodeur)
+    services = {"encodeur": encodeur, "collection": collection, "offres": offres, "quota": Quota()}
     try:
         services["llm"], services["probleme_llm"] = depuis_env(), None
     except ErreurLLM as erreur:
@@ -110,12 +112,13 @@ def demander_demo(question: str, domaine: str | None, contrat: str | None) -> tu
         return None, f"Limite de la démo atteinte : {QUESTIONS_PAR_SESSION} questions par visite."
     if not services["quota"].prendre():
         minutes = max(1, round(services["quota"].attente() / 60))
-        return None, f"La démo a reçu beaucoup de questions : réessayez dans {minutes} min."
+        return None, f"La démo a reçu beaucoup de questions : réessaie dans {minutes} min."
     st.session_state.questions_posees = posees + 1
     try:
         return repondre(question, services["collection"], services["encodeur"], services["llm"],
-                        domaine=domaine, contrat=contrat), None
-    except ErreurLLM as erreur:  # y compris le garde-fou, qui ne devrait jamais se déclencher ici
+                        domaine=domaine, contrat=contrat,
+                        offres_reelles_autorisees=os.environ.get("LLM_OFFRES_REELLES", "").strip().lower() == "oui"), None
+    except ErreurLLM as erreur:  # y compris le garde-fou, si LLM_OFFRES_REELLES ne vaut pas « oui »
         return None, str(erreur)
 
 
@@ -141,15 +144,21 @@ def demander(question: str, domaine: str, contrat: str) -> tuple[dict | None, st
 
 # --- En-tête ---------------------------------------------------------------------------------------
 
-st.title("🎓 Assistant alternance")
-st.caption("Posez une question sur les offres d'alternance : la réponse cite les offres dont elle vient.")
+PHOTO = Path(__file__).resolve().parent / "site" / "img" / "ia.jpg"
+st.markdown(
+    entete("data:image/jpeg;base64," + base64.b64encode(PHOTO.read_bytes()).decode()),
+    unsafe_allow_html=True,  # texte et photo choisis par nous
+)
 
 if MODE_DEMO:
-    st.info(
-        "Démo sur 19 offres **fictives** (entreprises et postes inventés), "
-        "limitée à quelques questions par visite. Le code est sur GitHub : "
-        "https://github.com/STEPHANIE3004/assistant-alternance-rag"
-    )
+    infos = services_demo()["offres"]
+    if infos["fictif"]:
+        st.info(f"Démo sur {infos['nombre']} offres **fictives** (entreprises et postes inventés), limitée à quelques questions par visite.")
+    else:
+        st.info(
+            f"{infos['nombre']} offres tech de [La bonne alternance](https://labonnealternance.apprentissage.beta.gouv.fr), "
+            f"collectées le {infos['date']}. Quelques questions par visite. Vérifie toujours sur l'offre d'origine."
+        )
     if services_demo()["probleme_llm"]:
         st.warning(f"LLM non configuré : {services_demo()['probleme_llm']}")
 else:
@@ -163,7 +172,7 @@ else:
 
 with st.form("question"):
     question = st.text_input(
-        "Votre question", placeholder="Ex. : Quelles alternances en data à Paris ?", max_chars=500
+        "Ta question", placeholder="Ex. : Quelles alternances en data à Paris ?", max_chars=500
     )
     colonne_domaine, colonne_contrat = st.columns(2)
     domaine = colonne_domaine.selectbox(
@@ -203,6 +212,6 @@ elif resultat := st.session_state.get("resultat"):
     if autres:
         with st.expander(f"Autres offres consultées ({len(autres)})"):
             for source in autres:
-                st.markdown(f"[{source['numero']}] [{source['titre']}]({source['url']}) — {source['entreprise']}")
+                st.markdown(f"[{source['numero']}] [{source['titre']}]({source['url']}), {source['entreprise']}")
     if resultat["modele"]:
         st.caption(f"Réponse rédigée par {resultat['modele']}.")

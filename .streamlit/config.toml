@@ -6,4 +6,10 @@ toolbarMode = "minimal"  # cache le bouton « Deploy » et les menus de dévelop
 gatherUsageStats = false  # aucune statistique d'utilisation envoyée à Streamlit
 
 [theme]
-primaryColor = "#4f6bed"  # même bleu que les cartes des sources
+base = "light"
+primaryColor = "#2b49f5"  # mêmes couleurs que la page Altia (site/style.css)
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f1f2f8"
+textColor = "#14163a"
+baseRadius = "full"
+font = "Outfit:https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"

@@ -1,24 +1,61 @@
-# Assistant RAG pour les offres d'alternance
+# Altia, trouve l'alternance tech qui te ressemble
 
-Un assistant qui répond en français à des questions sur les offres d'alternance en France **en citant les offres utilisées**. Il couvre tous les métiers, avec un filtre par domaine pour la data, l'IA, l'embarqué et le software.
+Altia lit les offres d'alternance à ta place. Tu déposes ton CV, elle **surligne dans le vrai texte de chaque offre** ce que tu as déjà et ce qu'il te manque, puis elle classe les offres avec un score expliqué. Tu peux aussi **poser une question** : la réponse cite les offres dont elle vient, ou dit que l'information n'y est pas.
 
-**[Essayer la démo en ligne](https://assistant-alternance.streamlit.app)** (19 offres fictives, quelques questions par visite)
+![La page Altia : une mosaïque de photos et de formes colorées, le bouton pour déposer son CV et un extrait d'offre surligné](docs/altia_accueil.png)
 
-![Démonstration : une question sur les alternances en logiciel embarqué, la réponse avec ses citations, puis les cartes des offres sources](docs/demo.gif)
+![Les offres classées avec leur score, et une offre ouverte où les compétences présentes sont en bleu et les manquantes en corail](docs/altia_offres.png)
 
-*Démonstration sur les offres fictives du dépôt (aucune vraie offre).*
+*Captures faites avec les offres fictives du dépôt et un CV d'exemple.*
 
-> **État du projet.** Toutes les étapes sont faites : collecte, recherche, réponses avec citations, API, interface, évaluations de la recherche et des réponses du LLM, Docker, intégration continue et démo en ligne. Les vraies offres ne seront envoyées à un LLM en ligne qu'avec l'accord de La bonne alternance (voir « Données et conformité »).
+| | Comparer son CV | Poser une question |
+|---|---|---|
+| Où | Dossier [`site/`](site), une page sans serveur | [Démo en ligne](https://assistant-alternance.streamlit.app) (Streamlit, un clic pour la réveiller) |
+| Comment | JavaScript, calcul dans le navigateur | Recherche par le sens (e5, ChromaDB) puis réponse d'un LLM avec citations |
+| Vie privée | **Le CV n'est envoyé nulle part** | Seule la question est envoyée |
+| Tests | 18 tests Node | 148 tests Python |
 
-## Avancement
+## Essayer la page chez soi
 
-- [x] Étape 1 : collecte des offres
-- [x] Étape 2 : découpage et indexation (sentence-transformers, ChromaDB)
-- [x] Étape 3 : réponses d'un LLM avec citations
-- [x] Étape 4 : API FastAPI et interface Streamlit, avec la démonstration ci-dessus
-- [x] Étape 5a : évaluation de la recherche sur 50 questions (BM25, embeddings, hybride, avec et sans filtre) et classement par domaine amélioré
-- [x] Étape 5b : évaluation des réponses du LLM sur les offres fictives (sources citées, refus, réponses non appuyées)
-- [x] Étape 6 : Docker, intégration continue, et [démo en ligne](https://assistant-alternance.streamlit.app) sur les offres fictives
+```powershell
+python scripts/preparer_site.py --source data/exemple/offres.json
+python -m http.server 8080 -d site
+```
+
+Puis ouvrir http://localhost:8080 et cliquer sur « Essayer avec un CV d'exemple ».
+
+La bonne alternance a donné son accord pour l'utilisation de ses données dans ce projet gratuit : voir [docs/autorisation_lba.md](docs/autorisation_lba.md). Le dépôt ne contient que des offres fictives.
+
+## Comment le score est calculé
+
+| Critère | Points | Détail |
+|---|---|---|
+| Compétences | 40 | Celles du titre et de la liste « attendues » comptent double |
+| Domaine | 20 | Data, IA, embarqué ou logiciel |
+| Lieu | 15 | Toute la France, l'Île-de-France ou un département |
+| Rythme | 10 | Lu dans le texte de l'offre |
+| Durée | 8 | Écart avec la durée cherchée |
+| Date de début | 7 | Champ de l'offre, sinon lue dans le texte |
+
+Quand une offre ne donne pas une information, elle reçoit la moitié des points et la page dit quoi demander. Une offre qui ne cite aucun outil n'est pas notée : elle est rangée à part, à lire soi-même. Les offres expirées ne s'affichent plus.
+
+### Le score est-il bon ?
+
+30 vraies offres de la collecte du 13 décembre 2026, choisies parmi les mieux, les moyennement et les moins bien classées, ont été jugées une par une **sans voir le score** : 16 « je postulerais », 6 « peut-être », 8 « non ».
+
+| Classement | « Je postulerais » dans les 5 premières | dans les 10 premières | NDCG@10 |
+|---|---|---|---|
+| **Altia** | **5 sur 5** | **7 sur 10** | **0,84** |
+| Mots communs entre le CV et l'offre (TF-IDF) | 2 sur 5 | 6 sur 10 | 0,60 |
+| Hasard (moyenne de 20 000 tirages) | 2,7 sur 5 | 5,3 sur 10 | 0,60 |
+
+**À lire avec prudence** : un seul CV, une seule personne et 30 offres. Le haut du classement est fiable, le bas l'est moins : Altia place trop bas des offres qui ne citent presque aucun outil, alors que 3 des 6 offres trop vagues pour être notées avaient reçu un « je postulerais ». Le score n'a pas été réglé sur ces réponses.
+
+---
+
+La suite décrit la partie « Poser une question » : collecte des offres, recherche, réponses avec citations et évaluations.
+
+![Démonstration de la première version de l'interface : une question, la réponse avec ses citations, puis les cartes des offres sources](docs/demo.gif)
 
 ## Installation
 
@@ -243,7 +280,7 @@ Le détail par question est écrit dans `data/evaluation/` (hors de Git).
 
 ## Évaluation des réponses du LLM
 
-**Sur les offres fictives seulement** : tant que La bonne alternance n'a pas donné son accord, aucune vraie offre n'est envoyée à un LLM en ligne.
+**Sur les offres fictives seulement** : cette évaluation a été faite avant la réponse de La bonne alternance.
 
 30 questions, chacune posée à l'assistant complet (recherche des 5 offres les plus proches, puis réponse de `openai/gpt-oss-120b` chez Groq) :
 
@@ -282,7 +319,7 @@ Le LLM qui rédige les réponses se choisit dans le fichier `.env`, sans toucher
 .venv\Scripts\python scripts\demander.py "Quelles alternances en data analyse à Paris ?" --domaine data
 ```
 
-**Tant que La bonne alternance n'a pas donné son accord, aucune vraie offre n'est envoyée à un LLM en ligne** (voir « Données et conformité »). Le programme vérifie chaque envoi et refuse si une offre retrouvée n'est pas fictive. Les vraies offres restent utilisables avec un modèle local (`LLM_FOURNISSEUR=ollama`).
+**Par défaut, aucune vraie offre n'est envoyée à un LLM en ligne** (voir « Données et conformité »). Le programme vérifie chaque envoi et refuse si une offre retrouvée n'est pas fictive, sauf si `LLM_OFFRES_REELLES=oui` est écrit dans `.env`. Les vraies offres restent utilisables avec un modèle local (`LLM_FOURNISSEUR=ollama`).
 
 ### Exemples sur les offres fictives
 
@@ -290,15 +327,15 @@ Réponses de `openai/gpt-oss-120b` (Groq), obtenues avec l'index des offres fict
 
 > **Quelles alternances en Linux embarqué sont proposées, et dans quelles villes ?** (`--domaine embarque`)
 > Alternance Linux embarqué à Strasbourg (67000) [1]
-> [1] Alternance Linux embarqué — Rail Fictif — Strasbourg
+> [1] Alternance Linux embarqué, Rail Fictif, Strasbourg
 
 > **Je cherche un stage en data : que propose-t-on, où, et pour combien de temps ?** (`--contrat stage`)
 > Stage Data Analyst – Qualité des données, à Lyon (69002) ; durée de 6 mois [1]
-> [1] Stage Data Analyst - Qualité des données — Banque Imaginaire — Lyon
+> [1] Stage Data Analyst - Qualité des données, Banque Imaginaire, Lyon
 
 > **Quel salaire propose Fictiva Énergie pour l'alternance de data analyst ?**
 > Fictiva Énergie propose une rémunération de 1 350 € brut par mois pour l'alternance de data analyst. [1]
-> [1] Alternance Data Analyst - Tableaux de bord — Fictiva Énergie — Paris
+> [1] Alternance Data Analyst - Tableaux de bord, Fictiva Énergie, Paris
 
 > **Y a-t-il une alternance en cybersécurité à Marseille ?**
 > Je ne trouve pas cette information dans les offres disponibles.
@@ -385,17 +422,20 @@ docker run --env-file .env -p 127.0.0.1:8000:8000 -v ${PWD}/data/chroma:/app/dat
 À chaque envoi sur `main` et à chaque pull request, [GitHub Actions](.github/workflows/ci.yml) :
 
 1. installe les dépendances (PyTorch en version CPU) et lance les tests, qui n'appellent ni l'API La bonne alternance ni le LLM ;
-2. construit l'image Docker, la démarre et vérifie que `/health` répond.
+2. lance les tests de la page Altia avec Node ;
+3. construit l'image Docker, la démarre, vérifie que `/health` répond et que l'interface s'affiche sans erreur.
+
+La page Altia se publie sur GitHub Pages avec [un second fichier](.github/workflows/site.yml), lancé à la main.
 
 ## Démo en ligne
 
 La démo est en ligne : **https://assistant-alternance.streamlit.app**. Au premier accès après un moment sans visite, Streamlit doit réveiller l'application : il suffit de cliquer sur le bouton proposé et d'attendre un peu.
 
-L'interface a un **mode démo** (`MODE_DEMO=1`) : elle fait tout elle-même, sans API, sur les 19 offres fictives. C'est ce qui permet de la publier sur [Streamlit Community Cloud](https://streamlit.io/cloud), qui ne fait tourner que l'interface.
+L'interface a un **mode démo** (`MODE_DEMO=1`) : elle fait tout elle-même, sans API, sur les offres de la page Altia (`site/offres.json`, 15 offres fictives dans le dépôt). C'est ce qui permet de la publier sur [Streamlit Community Cloud](https://streamlit.io/cloud), qui ne fait tourner que l'interface.
 
 Protections, puisque la clé du LLM est celle du propriétaire de la démo :
 
-- **offres fictives seulement :** l'index est construit au démarrage à partir de `data/exemple/offres.json`, et le garde-fou refuserait de toute façon d'envoyer une vraie offre ;
+- **offres fictives seulement :** l'index est construit au démarrage à partir de `site/offres.json`, et le garde-fou refuse d'envoyer une vraie offre sans autorisation écrite dans les secrets ;
 - **quota :** 5 questions par visite et 30 par heure pour l'ensemble des visiteurs. Groq gratuit en accepte 1 000 par jour : la démo ne peut pas l'épuiser ;
 - **clé dans les secrets** de l'application Streamlit, jamais dans le dépôt.
 
@@ -431,7 +471,7 @@ Les [conditions d'utilisation](https://api.apprentissage.beta.gouv.fr/fr/cgu) de
 Autres règles suivies :
 
 - **Données personnelles :** les e-mails et les numéros de téléphone repérés dans les textes sont masqués dès la collecte. Le repérage est automatique : il peut manquer un format inhabituel, et il ne masque pas les noms de personnes.
-- **LLM en ligne :** les CGU interdisent de communiquer les données à des tiers, et un fournisseur de LLM en est un. Une demande d'accord a été envoyée à La bonne alternance. En attendant, le programme refuse d'envoyer une vraie offre à un LLM en ligne : seules les offres fictives partent chez Groq, et les vraies offres ne passent que par un modèle local. Pour lever ce blocage une fois l'accord obtenu, il faudra écrire `LLM_OFFRES_REELLES=oui` dans `.env`.
+- **LLM en ligne :** le garde-fou refuse d'envoyer une vraie offre à un LLM en ligne tant que `LLM_OFFRES_REELLES=oui` n'est pas écrit dans `.env` ou dans les secrets de la démo. La bonne alternance a répondu le 16 décembre 2026 que ses données peuvent être utilisées tant que le projet reste gratuit pour les candidats et cite sa source : voir [docs/autorisation_lba.md](docs/autorisation_lba.md).
 - **Gratuité :** l'API est [réservée aux services entièrement gratuits pour les candidats](https://api.apprentissage.beta.gouv.fr/fr/explorer/recherche-offre). Ce projet est un travail d'étude gratuit.
 - **Fraîcheur :** les offres sont une photo prise le jour de la collecte. Le lien de chaque offre permet de vérifier si elle est toujours ouverte.
 
