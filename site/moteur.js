@@ -179,3 +179,51 @@ export function competencesATravailler(resultats, souhaits) {
   for (const r of base) for (const n of r.manquantes) compte.set(n, (compte.get(n) || 0) + 1);
   return [...compte].map(([nom, nb]) => ({ nom, nb, sur: base.length, part: Math.round((100 * nb) / base.length) })).sort((a, b) => b.nb - a.nb || a.nom.localeCompare(b.nom, "fr"));
 }
+
+// --- Offre collée par le visiteur : on lit dans le texte ce que les champs d'une fiche donneraient ---
+
+const VILLES = { paris: "75000 Paris", lyon: "69000 Lyon", marseille: "13000 Marseille", toulouse: "31000 Toulouse", lille: "59000 Lille", nantes: "44000 Nantes", bordeaux: "33000 Bordeaux", rennes: "35000 Rennes", strasbourg: "67000 Strasbourg", grenoble: "38000 Grenoble", montpellier: "34000 Montpellier", nice: "06000 Nice", "la defense": "92000 La Défense", "boulogne-billancourt": "92100 Boulogne-Billancourt", montrouge: "92120 Montrouge", massy: "91300 Massy", "sophia antipolis": "06560 Sophia Antipolis" };
+
+export function lireLieu(texte) {
+  const code = texte.match(/(?<!\d[ .]?)\b((?:0[1-9]|[1-8]\d|9[0-5]|97)\d{3})\b(?!\s*(?:€|euros?|k\b|\d|[a-zà-ÿ]))[ ,-]*([\p{Lu}][\p{L}'’-]+(?:[ -][\p{Lu}][\p{L}'’-]+)*)?/u);
+  if (code) return [code[1], code[2]].filter(Boolean).join(" ");
+  const simple = normaliser(texte);
+  const villes = Object.entries(VILLES).map(([v, lieu]) => [simple.search(new RegExp(`(?<![\\w-])${v}(?![\\w-])`)), lieu]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]);
+  if (villes.length) return villes[0][1];
+  const dep = texte.match(/([\p{Lu}][\p{L}'’-]+(?:[ -][\p{Lu}][\p{L}'’-]+)*) ?\((0[1-9]|[1-8]\d|9[0-5])\)/u);
+  return dep ? `${dep[2]}000 ${dep[1]}` : "";
+}
+
+// Une offre dit souvent « 12 à 24 mois » : on garde la durée la plus proche de celle qui est cherchée.
+export function lireDuree(texte, voulue = 24) {
+  const simple = normaliser(texte);
+  const trouvees = [];
+  const garder = (m, n) => { if (!/experience|stage de/.test(simple.slice(Math.max(0, m.index - 22), m.index) + simple.slice(m.index + m[0].length, m.index + m[0].length + 16))) trouvees.push(n); };
+  for (const m of simple.matchAll(/\b(?:(12|18|24|36) ?(?:a|ou|\/|-) ?)?(12|18|24|30|36) mois\b/g)) { if (m[1]) garder(m, Number(m[1])); garder(m, Number(m[2])); }
+  for (const m of simple.matchAll(/(?:duree|contrat|alternance|apprentissage)[^.\n]{0,30}?\b(1|un|2|deux|3|trois) ans?\b/g)) garder(m, 12 * (N[m[1]] ?? Number(m[1])));
+  return trouvees.length ? trouvees.sort((a, b) => Math.abs(a - voulue) - Math.abs(b - voulue))[0] : null;
+}
+
+// Le titre dit presque toujours le domaine ; les outils cités ne servent que s'il est vague.
+const TITRES = {
+  ia: /\bia\b|\bi\.a\b|\bai\b|intelligence artificielle|machine learning|deep learning|\bllm\b|\bnlp\b/,
+  data: /\bdata|\bdonnees\b|\bbi\b|business intelligence|decisionnel|statisti/,
+  embarque: /embarque|firmware|electronique|robot|\biot\b|\bfpga\b|automatis|temps reel/,
+  software: /develop|logiciel|software|full.?stack|back.?end|front.?end|\bweb\b|devops|informati|\bapplicati/,
+};
+export function lireDomaines(titre, texte) {
+  const simple = normaliser(titre);
+  const duTitre = Object.keys(TITRES).filter((d) => TITRES[d].test(simple));
+  return duTitre.length ? duTitre : lireCv(texte).domaines;
+}
+
+export function lireOffre(texte, cv, souhaits) {
+  const lignes = texte.trim().split("\n");
+  const courte = lignes[0].trim().length <= 120 && lignes.length > 1;
+  const domaines = lireDomaines(courte ? lignes[0] : texte.slice(0, 120), texte);
+  return {
+    id: "collee", collee: true, titre: courte ? lignes[0].trim() : "Ton offre", entreprise: "", description: (courte ? lignes.slice(1).join("\n") : texte).trim(),
+    domaine: domaines.find((d) => souhaits.domaines.includes(d)) || domaines[0] || "autre",
+    lieu: lireLieu(texte), duree_mois: lireDuree(texte, souhaits.duree), type_contrat: "alternance", competences_attendues: [],
+  };
+}

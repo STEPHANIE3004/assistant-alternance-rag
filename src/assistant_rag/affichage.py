@@ -10,6 +10,8 @@ import re
 CODE_POSTAL = re.compile(r"\b\d{5}\b\s*(.+)$")
 NOMS_DOMAINES = {"data": "Data", "ia": "IA", "embarque": "Embarqué", "software": "Logiciel", "autre": "Autre métier"}
 
+PAGE_ALTIA = "https://stephanie3004.github.io/assistant-alternance-rag/"
+
 STYLE = """
 <style>
 .stMainBlockContainer { max-width: 880px; padding-top: 2.5rem; }
@@ -17,6 +19,9 @@ STYLE = """
 .entete { display: grid; grid-template-columns: 1fr 250px; gap: 28px; align-items: center; margin-bottom: 12px;
           padding: 30px 34px; border-radius: 32px; background: #fff5ec; color: #14163a; }
 .entete .logo { font-weight: 800; font-size: 2rem; letter-spacing: -.05em; line-height: 1; color: #2b49f5; }
+.entete a.logo { display: inline-block; text-decoration: none !important; }
+.entete .retour { display: inline-block; margin-top: 12px; font-weight: 600; color: #14163a !important; }
+[data-testid="InputInstructions"] { display: none; }  /* consigne en anglais de Streamlit, le bouton suffit */
 .entete .titre-page { margin: 14px 0 12px; font-weight: 800; font-size: clamp(2.1rem, 5vw, 3.1rem); line-height: 1.04;
                       letter-spacing: -.03em; }
 .entete .formes { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
@@ -50,9 +55,10 @@ STYLE = """
 def entete(photo: str) -> str:
     """En-tête de la page, aux couleurs d'Altia. `photo` : adresse de l'image, choisie par nous."""
     return (
-        '<div class="entete"><div><div class="logo">altia</div>'
+        '<div class="entete"><div><a class="logo" href="' + PAGE_ALTIA + '" target="_blank" rel="noopener">altia</a>'
         '<div class="titre-page" role="heading" aria-level="1">Pose ta question aux offres</div>'
-        "La réponse cite les offres dont elle vient, ou te dit que l'information n'y est pas.</div>"
+        "La réponse cite les offres dont elle vient, ou te dit que l'information n'y est pas.<br>"
+        f'<a class="retour" href="{PAGE_ALTIA}" target="_blank" rel="noopener">Comparer mon CV aux offres</a></div>'
         f'<div class="formes" aria-hidden="true"><img src="{photo}" alt="">'
         '<span style="background:#ff6b4a;border-radius:0 0 0 100%"></span>'
         '<span style="background:#b5e0ff;border-radius:0 100% 0 0"></span>'

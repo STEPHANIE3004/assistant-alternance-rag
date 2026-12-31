@@ -20,16 +20,16 @@
 <div class="haut">
   <header class="barre large">
     <a class="logo" href="#accueil">altia</a>
-    <nav><a href="#methode">Méthode</a><a href="https://assistant-alternance.streamlit.app">Poser une question</a><a href="https://github.com/STEPHANIE3004/assistant-alternance-rag">Code</a></nav>
+    <nav><a href="#methode">Méthode</a><a href="#question">Poser une question</a><a href="https://github.com/STEPHANIE3004/assistant-alternance-rag">Code</a></nav>
   </header>
   <section id="accueil" class="accueil large" aria-labelledby="titre">
     <div class="intro">
       <h1 id="titre">Trouve l'alternance tech qui te ressemble.</h1>
       <p>Altia surligne dans chaque offre <mark class="acquis">ce que tu as déjà</mark> et <mark class="manquant">ce qu'il te manque</mark>, et te montre les meilleures d'abord.</p>
       <label class="depot" id="depot">
-        <input type="file" id="fichier" accept=".pdf,.txt,application/pdf,text/plain">
+        <input type="file" id="fichier" accept=".pdf,.docx,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
         <strong>Dépose ton CV</strong>
-        <span>PDF ou texte, lu sur ton appareil et jamais envoyé</span>
+        <span>PDF ou Word, lu sur ton appareil et jamais envoyé</span>
       </label>
       <button type="button" class="lien" id="exemple">Essayer avec un CV d'exemple</button>
       <p id="etat" role="status"></p>
@@ -48,9 +48,22 @@
   </section>
 </div>
 <main>
+  <section id="coller" class="ajout" aria-labelledby="titre-coller"><div class="large">
+    <div class="pose">
+      <div><h2 id="titre-coller">Une offre trouvée ailleurs ?</h2>
+        <p>Copie l'annonce depuis Indeed, LinkedIn ou le site de l'entreprise. Altia la compare à ton CV, et rien n'est envoyé.</p></div>
+      <div><label for="texte-offre">Le texte de l'annonce</label>
+        <textarea id="texte-offre" rows="7" placeholder="Colle ici le titre, les missions, le profil, la durée et le rythme"></textarea>
+        <div class="actions"><button type="button" class="bouton" id="comparer">Comparer avec mon CV</button><button type="button" class="lien" id="offre-exemple">Essayer avec une offre d'exemple</button></div>
+        <p id="etat-offre" role="status"></p></div>
+    </div>
+    <div id="collee"></div>
+  </div></section>
+
   <section id="resultats" hidden>
     <div class="large">
       <h2 id="titre-resultats" tabindex="-1"></h2>
+      <p id="fictives"></p>
       <p id="vagues"></p>
       <form id="souhaits">
         <fieldset><legend>Domaines</legend><span id="domaines"></span></fieldset>
@@ -68,6 +81,12 @@
     </div></div>
   </section>
 
+  <section class="film" aria-labelledby="titre-film"><div class="large">
+    <div><h2 id="titre-film">Altia en une minute</h2>
+      <p>Pourquoi je l'ai construite, et comment elle lit une offre. Sous-titres intégrés.</p></div>
+    <video controls playsinline preload="none" poster="film/affiche.jpg" width="864" height="1080" src="film/altia.mp4"></video>
+  </div></section>
+
   <section class="large domaines">
     <h2>Quatre domaines couverts</h2>
     <ul id="tuiles"></ul>
@@ -80,6 +99,13 @@
       <p>Pour savoir si une offre me correspond, il faut l'ouvrir et la lire en entier. Altia fait cette lecture et laisse le texte sous tes yeux, pour que tu puisses vérifier.</p>
       <p class="signature">Stéphanie Mangoua. En photo, mon robot OBRAS.</p>
     </div>
+  </div></section>
+
+  <section id="question" class="besoin" aria-labelledby="titre-question"><div class="large manque">
+    <h2 id="titre-question">Pose ta question aux offres</h2>
+    <div><p>« Quelles alternances en IA à Paris ? » La réponse cite les offres dont elle vient, ou te dit que l'information n'y est pas.</p>
+      <p><a class="bouton" href="https://assistant-alternance.streamlit.app" target="_blank" rel="noopener">Poser une question</a></p>
+      <p class="petit">Si la page dort, clique sur son bouton bleu : elle se réveille en quelques minutes.</p></div>
   </div></section>
 
   <section id="methode" class="large">

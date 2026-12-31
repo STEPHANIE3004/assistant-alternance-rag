@@ -66,3 +66,13 @@ footer{background:var(--encre);color:#fff;padding-block:30px;font-size:15px}foot
 @media(max-width:420px){.barre nav a:last-child{display:none}.barre nav{gap:14px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 #vagues{margin:10px 0 0;font-size:17px}#vagues:empty{display:none}
+.ajout{background:#d5dcff;padding-block:clamp(44px,5vw,72px)}.pose{display:grid;grid-template-columns:5fr 7fr;gap:clamp(24px,5vw,72px)}.pose p{font-size:19px;max-width:34ch}.pose label{font-weight:600;display:block;margin-bottom:8px}
+textarea{display:block;width:100%;font:inherit;font-size:16px;color:inherit;background:#fff;border:0;border-radius:24px;padding:18px 22px;resize:vertical}textarea::placeholder{color:var(--gris);opacity:1}
+.actions{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;margin-top:16px}button.bouton{font-family:inherit;border:0;cursor:pointer;min-height:50px}.pose #etat-offre{font-weight:700;margin:10px 0 0;font-size:17px;max-width:none}#etat-offre:empty,#fictives:empty{display:none}
+#collee .offre{background:#fff;border-radius:32px;overflow:hidden;margin-top:34px;scroll-margin-top:20px}#collee{scroll-margin-top:0}#fictives{margin:10px 0 0;font-size:17px}#fictives a{font-weight:600}
+.film{background:var(--creme);padding-block:clamp(48px,6vw,80px)}.film>.large{display:grid;grid-template-columns:5fr 5fr;gap:clamp(28px,6vw,90px);align-items:center}.film p{font-size:20px;max-width:32ch}.film video{width:100%;max-width:440px;height:auto;aspect-ratio:4/5;border-radius:36px;display:block;justify-self:center;background:var(--rose)}
+#question p{max-width:44ch;font-size:20px;margin:0 0 20px}#question .petit{font-size:16px;margin:0}
+@media(max-width:899px){.pose,.film>.large{grid-template-columns:minmax(0,1fr)}}
+#collee .note{float:right;width:128px;height:128px;font-size:46px;margin:0 0 12px 24px;background:radial-gradient(#fff 60%,transparent 62%),conic-gradient(var(--bleu) calc(var(--n)*1%),#fff8 0)}#collee .tete{display:flow-root}
+@media(max-width:899px){#collee .note{width:88px;height:88px;font-size:32px}}
+@media(max-width:360px){#collee .note{float:none;margin:0 0 14px}}
