@@ -19,6 +19,18 @@ python -m http.server 8080 -d site
 
 La bonne alternance a donné son accord pour l'utilisation de ses données dans ce projet gratuit : voir [docs/autorisation_lba.md](docs/autorisation_lba.md).
 
+### Le score est-il bon ?
+
+30 vraies offres de la collecte du 13 décembre 2026, choisies parmi les mieux, les moyennement et les moins bien classées, ont été jugées une par une **sans voir le score** : 16 « je postulerais », 6 « peut-être », 8 « non ».
+
+| Classement | « Je postulerais » dans les 5 premières | dans les 10 premières | NDCG@10 |
+|---|---|---|---|
+| **Altia** | **5 sur 5** | **7 sur 10** | **0,84** |
+| Mots communs entre le CV et l'offre (TF-IDF) | 2 sur 5 | 6 sur 10 | 0,60 |
+| Hasard (moyenne de 20 000 tirages) | 2,7 sur 5 | 5,3 sur 10 | 0,60 |
+
+**À lire avec prudence** : un seul CV, une seule personne et 30 offres. Le haut du classement est fiable, le bas l'est moins : Altia place trop bas des offres qui ne citent presque aucun outil, alors que 3 des 6 offres trop vagues pour être notées avaient reçu un « je postulerais ». Le score n'a pas été réglé sur ces réponses.
+
 > **État de la version 1.** Toutes les étapes sont faites : collecte, recherche, réponses avec citations, API, interface, évaluations de la recherche et des réponses du LLM, Docker, intégration continue et démo en ligne. Les vraies offres ne seront envoyées à un LLM en ligne qu'avec l'accord de La bonne alternance (voir « Données et conformité »).
 
 ## Avancement
