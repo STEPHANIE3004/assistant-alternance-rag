@@ -1,6 +1,8 @@
 """Tests du mode démo : quota de questions et index fictif construit au démarrage."""
 
-from assistant_rag.demo import Quota, preparer_index_fictif
+from assistant_rag.demo import Quota, preparer_index_demo, preparer_index_fictif
+import json
+
 from test_indexation import FauxEncodeur
 
 
@@ -34,3 +36,22 @@ def test_index_fictif_construit_une_seule_fois(tmp_path):
     assert encodeur.appels == appels  # rien n'est recalculé au second démarrage
     ids = collection.get(include=["metadatas"])["metadatas"]
     assert all(m["url"].startswith("https://example.org/") for m in ids)  # seulement des offres fictives
+
+
+def test_index_de_la_page_altia_suit_la_collecte(tmp_path):
+    from assistant_rag.demo import OFFRES_FICTIVES
+
+    offres = json.loads(OFFRES_FICTIVES.read_text(encoding="utf-8"))["offres"][:3]
+    source, dossier, encodeur = tmp_path / "offres.json", tmp_path / "chroma", FauxEncodeur()
+
+    def ecrire(date, liste, fictif):
+        source.write_text(json.dumps({"meta": {"date_export": date, "fictif": fictif}, "offres": liste}), encoding="utf-8")
+
+    ecrire("2027-01-04T02:00:00.000Z", offres, True)
+    collection, infos = preparer_index_demo(encodeur, source, dossier)
+    assert infos == {"nombre": 3, "fictif": True, "date": "04/01/2027"}
+    ecrire("2027-01-05T02:00:00.000Z", offres[:1], False)
+    collection, infos = preparer_index_demo(encodeur, source, dossier)
+    presentes = {m["offre_id"] for m in collection.get(include=["metadatas"])["metadatas"]}
+    assert presentes == {offres[0]["id"]}  # les offres retirées de la collecte disparaissent de l'index
+    assert infos["fictif"] is False

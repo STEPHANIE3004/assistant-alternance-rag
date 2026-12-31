@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Altia, les offres d'alternance surlignées</title>
-<meta name="claude:search" content="Altia, un lecteur d'offres d'alternance. On dépose un CV et la page surligne dans chaque offre les compétences déjà présentes en jaune et les manquantes en rose, avec un score expliqué. Fond jaune surligneur, photos, bandes bleue et rose. Comparateur CV et offres, aide à la recherche d'emploi.">
+<meta name="claude:search" content="Altia, un lecteur d'offres d'alternance. On dépose un CV et la page surligne dans chaque offre les compétences déjà présentes en bleu et les manquantes en corail, avec un score expliqué. Style sobre blanc et bleu nuit, avec photos. Comparateur CV et offres, aide à la recherche d'emploi.">
 <meta name="description" content="Dépose ton CV : Altia surligne dans chaque offre d'alternance ce que tu as déjà et ce qu'il te manque. Gratuit, et ton CV reste sur ton appareil.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Figtree:wght@400;500;700&family=Caveat:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,8 +18,8 @@
   </header>
   <section id="accueil" class="accueil large">
     <div class="intro">
-      <h1>Ton CV, les offres, et un surligneur.</h1>
-      <p>Altia lit les alternances tech à ta place. En jaune, ce que tu as déjà. En rose, ce qu'il te manque.</p>
+      <h1>Les alternances tech, lues avec ton CV.</h1>
+      <p>Altia surligne dans chaque offre <mark class="acquis">ce que tu as déjà</mark> et <mark class="manquant">ce qu'il te manque</mark>, puis classe les annonces selon ton profil.</p>
       <label class="depot" id="depot">
         <input type="file" id="fichier" accept=".pdf,.txt,application/pdf,text/plain">
         <strong>Dépose ton CV</strong>
@@ -55,7 +55,7 @@
   </section>
 
   <section class="large domaines">
-    <h2>Quatre domaines, les vraies annonces</h2>
+    <h2>Quatre domaines couverts</h2>
     <ul id="tuiles"></ul>
   </section>
 
@@ -64,7 +64,7 @@
     <div>
       <h2>Je l'ai construite pendant ma propre recherche d'alternance.</h2>
       <p>Pour savoir si une offre me correspond, il faut l'ouvrir et la lire en entier. Altia fait cette lecture et laisse le texte sous tes yeux, pour que tu puisses vérifier.</p>
-      <p class="signature">Stéphanie, avec mon robot OBRAS</p>
+      <p class="signature">Stéphanie Mangoua. En photo, mon robot OBRAS.</p>
     </div>
   </div></section>
 

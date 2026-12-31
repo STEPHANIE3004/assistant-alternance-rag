@@ -442,7 +442,7 @@ Les [conditions d'utilisation](https://api.apprentissage.beta.gouv.fr/fr/cgu) de
 Autres règles suivies :
 
 - **Données personnelles :** les e-mails et les numéros de téléphone repérés dans les textes sont masqués dès la collecte. Le repérage est automatique : il peut manquer un format inhabituel, et il ne masque pas les noms de personnes.
-- **LLM en ligne :** les CGU interdisent de communiquer les données à des tiers, et un fournisseur de LLM en est un. Une demande d'accord a été envoyée à La bonne alternance. En attendant, le programme refuse d'envoyer une vraie offre à un LLM en ligne : seules les offres fictives partent chez Groq, et les vraies offres ne passent que par un modèle local. Pour lever ce blocage une fois l'accord obtenu, il faudra écrire `LLM_OFFRES_REELLES=oui` dans `.env`.
+- **LLM en ligne :** le garde-fou refuse d'envoyer une vraie offre à un LLM en ligne tant que `LLM_OFFRES_REELLES=oui` n'est pas écrit dans `.env` ou dans les secrets de la démo. La bonne alternance a répondu le 16 décembre 2026 que ses données peuvent être utilisées tant que le projet reste gratuit pour les candidats et cite sa source : voir [docs/autorisation_lba.md](docs/autorisation_lba.md).
 - **Gratuité :** l'API est [réservée aux services entièrement gratuits pour les candidats](https://api.apprentissage.beta.gouv.fr/fr/explorer/recherche-offre). Ce projet est un travail d'étude gratuit.
 - **Fraîcheur :** les offres sont une photo prise le jour de la collecte. Le lien de chaque offre permet de vérifier si elle est toujours ouverte.
 

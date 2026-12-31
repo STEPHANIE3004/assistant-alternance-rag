@@ -1,8 +1,8 @@
-"""Mode démo de l'interface : tout tourne dans le même programme, sans API, sur les offres fictives.
+"""Mode démo de l'interface : tout tourne dans le même programme, sans API.
 
-Il sert à la démo en ligne (Streamlit Community Cloud), où seule l'interface peut tourner. L'index
-des 19 offres fictives est construit au démarrage ; aucune vraie offre n'est présente, et le garde-fou
-de reponse.py refuserait de toute façon de les envoyer au LLM.
+Il sert à la démo en ligne (Streamlit Community Cloud), où seule l'interface peut tourner. Les offres
+sont celles de la page Altia (site/offres.json) : les deux pages montrent donc la même chose. Si ce
+fichier contient de vraies offres, le garde-fou de reponse.py demande LLM_OFFRES_REELLES=oui.
 
 La clé du LLM est celle du propriétaire de la démo : un quota limite le nombre de questions, pour
 qu'un visiteur ne puisse pas épuiser les limites gratuites du fournisseur.
@@ -12,16 +12,19 @@ import json
 import threading
 import time
 from collections import deque
+from datetime import datetime
 from pathlib import Path
 
 import chromadb
 
 from assistant_rag.decoupage import decouper_offre
-from assistant_rag.indexation import Encodeur, indexer, ouvrir_index
+from assistant_rag.indexation import Encodeur, IndexIncompatible, indexer, ouvrir_index
 
 RACINE = Path(__file__).resolve().parents[2]
 OFFRES_FICTIVES = RACINE / "data" / "exemple" / "offres.json"
 INDEX_FICTIF = RACINE / "data" / "chroma_exemple"
+OFFRES_SITE = RACINE / "site" / "offres.json"
+INDEX_SITE = RACINE / "data" / "chroma_site"
 
 QUESTIONS_PAR_SESSION = 5  # par visiteur (onglet du navigateur)
 QUESTIONS_PAR_HEURE = 30  # pour tous les visiteurs ensemble ; Groq gratuit en accepte 1 000 par jour
@@ -35,6 +38,23 @@ def preparer_index_fictif(encodeur: Encodeur, dossier: Path = INDEX_FICTIF) -> c
     if collection.count() < len(extraits):
         indexer(extraits, collection, encodeur)
     return collection
+
+
+def preparer_index_demo(
+    encodeur: Encodeur, source: Path = OFFRES_SITE, dossier: Path = INDEX_SITE
+) -> tuple[chromadb.Collection, dict]:
+    """Index des offres de la page Altia, reconstruit quand la collecte change, et ce qu'il faut en dire."""
+    donnees = json.loads(source.read_text(encoding="utf-8"))
+    meta, offres = donnees["meta"], donnees["offres"]
+    date = meta.get("date_export")
+    try:
+        collection = ouvrir_index(dossier, encodeur, date)
+    except IndexIncompatible:
+        collection = ouvrir_index(dossier, encodeur, date, reconstruire=True)
+    extraits = [extrait for offre in offres for extrait in decouper_offre(offre)]
+    indexer(extraits, collection, encodeur)
+    lisible = datetime.fromisoformat(date).strftime("%d/%m/%Y") if date else "date inconnue"
+    return collection, {"nombre": len(offres), "fictif": meta["fictif"], "date": lisible}
 
 
 class Quota:

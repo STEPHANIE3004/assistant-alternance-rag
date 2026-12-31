@@ -142,13 +142,13 @@ function carte(r) {
   const infos = [o.entreprise, ville(o.lieu), o.duree_mois && `${o.duree_mois} mois`, o.debut && new Date(o.debut).toLocaleDateString("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" })].filter(Boolean);
   const notes = [];
   const preuve = r.acquises.map((n) => [n, cv.competences.get(n)]).sort((a, b) => b[1].length - a[1].length)[0];
-  if (preuve) notes.push(el("li", {}, `${preuve[0]}, dans ton CV : « ${preuve[1]} »`));
+  if (preuve) notes.push(el("li", {}, el("b", {}, "Dans ton CV"), `${preuve[0]} : « ${preuve[1]} »`));
   const manque = manques.find((m) => r.manquantes.includes(m.nom));
-  if (manque) notes.push(el("li", { class: "alerte" }, `il te manque ${manque.nom}, demandé par ${manque.nb} offre${manque.nb > 1 ? "s" : ""} sur ${manque.sur}`));
+  if (manque) notes.push(el("li", { class: "alerte" }, el("b", {}, "Il te manque"), `${manque.nom}, dans ${manque.nb} offre${manque.nb > 1 ? "s" : ""} sur ${manque.sur}`));
   const duree = r.criteres.find((c) => c.nom === "Durée");
-  if (duree.precise && duree.points < duree.max) notes.push(el("li", { class: "alerte" }, `attention, ${duree.detail}`));
+  if (duree.precise && duree.points < duree.max) notes.push(el("li", { class: "alerte" }, el("b", {}, "Attention"), `${duree.detail}`));
   const verifier = r.aVerifier.map((n) => ({ "Durée": "la durée", "Date de début": "la date de début", "Rythme": "le rythme", "Lieu": "le lieu" })[n]).filter(Boolean);
-  if (verifier.length) notes.push(el("li", {}, `à demander : ${verifier.join(", ").replace(/, ([^,]*)$/, " et $1")}`));
+  if (verifier.length) notes.push(el("li", {}, el("b", {}, "À demander"), `${verifier.join(", ").replace(/, ([^,]*)$/, " et $1")}`));
   const lien = /^https?:\/\//.test(o.url || "") ? o.url : LBA;
   const attendues = o.competences_attendues || [];
   return el("article", { class: "offre" },

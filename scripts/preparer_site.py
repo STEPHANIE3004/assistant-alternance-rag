@@ -16,6 +16,9 @@ DOMAINES = ("data", "ia", "embarque", "software")
 CHAMPS = (
     "id", "titre", "domaine", "type_contrat", "entreprise", "lieu", "debut", "duree_mois",
     "teletravail", "description", "competences_attendues", "date_expiration", "url", "source",
+    # Utiles à la page de questions, qui lit le même fichier
+    "types_contrat", "secteur", "diplome", "competences_a_acquerir", "conditions_acces",
+    "presentation_entreprise", "date_publication", "publiee_par_une_ecole",
 )
 
 
