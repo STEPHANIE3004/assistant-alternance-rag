@@ -47,7 +47,8 @@ resource altia 'Microsoft.App/containerApps@2024-03-01' = {
         {
           name: 'interface'
           image: image
-          command: [
+          // « args » remplace la commande de l'image ; « command » s'y ajouterait, et l'application planterait.
+          args: [
             'python', '-m', 'streamlit', 'run', 'interface.py'
             '--server.port', '8501', '--server.address', '0.0.0.0', '--server.headless', 'true'
           ]
