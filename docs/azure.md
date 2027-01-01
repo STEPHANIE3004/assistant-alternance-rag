@@ -16,7 +16,7 @@ La page de questions tourne dans un seul conteneur, sur Azure Container Apps. Sa
 
    Copier les trois identifiants affichés dans GitHub : *Settings*, *Secrets and variables*, *Actions*, onglet *Variables*.
 3. **Donner la clé du LLM** : même écran, onglet *Secrets*, nom `LLM_API_KEY`.
-4. **Déployer** : onglet *Actions*, « Déployer sur Azure », *Run workflow*. Le premier passage s'arrête volontairement, car GitHub range l'image en privé. Ouvrir *Packages*, `assistant-alternance-rag`, *Package settings*, la rendre publique, puis relancer.
+4. **Déployer** : onglet *Actions*, « Déployer sur Azure », *Run workflow*. Si l'étape « Vérifier que l'image est publique » échoue, ouvrir *Packages*, `assistant-alternance-rag`, *Package settings*, rendre l'image publique, puis relancer.
 
 L'adresse du site s'affiche à la fin du déploiement.
 
