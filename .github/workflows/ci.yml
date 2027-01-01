@@ -64,3 +64,27 @@ jobs:
         # AppTest exécute la page pour de vrai : un fichier absent de l'image fait échouer cette étape.
         run: |
           docker run --rm assistant-alternance-rag python -c "from streamlit.testing.v1 import AppTest; p = AppTest.from_file('interface.py', default_timeout=60).run(); assert not p.exception, p.exception"
+      - name: Vérifier la version Azure avec ses vraies limites (1 processeur, 2 Go de mémoire)
+        # Même commande et même mode que infra/altia.bicep. Sans échange autorisé sur le disque (memory-swap).
+        run: |
+          docker run -d --name azure --cpus 1 --memory 2g --memory-swap 2g -e MODE_DEMO=1 -p 8501:8501 assistant-alternance-rag \
+            python -m streamlit run interface.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
+          for i in $(seq 1 24); do curl -sf http://localhost:8501/_stcore/health && break; sleep 5; done
+          curl -sf http://localhost:8501/_stcore/health
+          docker run --name page --cpus 1 --memory 2g --memory-swap 2g -e MODE_DEMO=1 assistant-alternance-rag python -c "
+          import resource, time
+          from streamlit.testing.v1 import AppTest
+          debut = time.time()
+          p = AppTest.from_file('interface.py', default_timeout=180).run()
+          assert not p.exception, p.exception
+          print('Premier affichage :', round(time.time() - debut), 's, memoire :', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024, 'Mo')"
+
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier les fichiers Azure
+        run: |
+          az bicep build --file infra/altia.bicep --stdout > /dev/null
+          bash -n infra/preparer_azure.sh
