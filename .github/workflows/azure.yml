@@ -33,8 +33,13 @@ jobs:
           JETON: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$JETON" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker build --label org.opencontainers.image.source=https://github.com/${{ github.repository }} -t "$IMAGE" .
-          docker push "$IMAGE"
+          docker build --provenance=false --label org.opencontainers.image.source=https://github.com/${{ github.repository }} -t "$IMAGE" .
+          # Le registre refuse parfois la fin d'un envoi, surtout le tout premier : trois essais.
+          for essai in 1 2 3; do
+            docker push --quiet "$IMAGE" && break
+            test "$essai" -lt 3 || { echo "::error::Image refusée par le registre."; exit 1; }
+            sleep 20
+          done
           docker logout ghcr.io
       - name: Vérifier que l'image est publique
         # Azure la télécharge sans compte. Au tout premier envoi, GitHub la range en privé.

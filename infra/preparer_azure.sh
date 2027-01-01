@@ -15,10 +15,11 @@ AUTORISEES=$(az policy assignment list \
   --query "[].parameters.listOfAllowedLocations.value[]" -o tsv 2>/dev/null | sort -u || true)
 REGION="${1:-}"
 if [ -z "$REGION" ]; then
-  REGION="francecentral"
-  if [ -n "$AUTORISEES" ] && ! grep -qx "$REGION" <<<"$AUTORISEES"; then
-    REGION=$(head -n 1 <<<"$AUTORISEES")
-  fi
+  # De la plus proche à la plus lointaine ; à défaut, la première de la liste autorisée.
+  for choix in francecentral westeurope spaincentral italynorth germanywestcentral swedencentral uksouth norwayeast; do
+    if [ -z "$AUTORISEES" ] || grep -qx "$choix" <<<"$AUTORISEES"; then REGION="$choix"; break; fi
+  done
+  REGION="${REGION:-$(head -n 1 <<<"$AUTORISEES")}"
 fi
 echo "    Région : $REGION"
 
