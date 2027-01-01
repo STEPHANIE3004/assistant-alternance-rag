@@ -468,6 +468,10 @@ Pour essayer le mode démo sur son poste :
 $env:MODE_DEMO = "1"; .venv\Scripts\python -m streamlit run interface.py
 ```
 
+## Déploiement sur Azure
+
+Préparé, pas encore en ligne. Le dossier [`infra/`](infra) décrit l'hébergement sur Azure Container Apps, et un workflow GitHub Actions le déploie sans mot de passe enregistré. Étapes et choix techniques : [docs/azure.md](docs/azure.md).
+
 ## Données et conformité
 
 **Ce dépôt ne contient aucune vraie offre.** C'est un choix volontaire.

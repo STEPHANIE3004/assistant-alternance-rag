@@ -1,0 +1,62 @@
+# Construit l'image, la range dans le registre de GitHub, puis la déploie sur Azure Container Apps.
+# Lancement à la main (onglet Actions). Préparation et mode d'emploi : docs/azure.md
+name: Déployer sur Azure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write # ranger l'image sur ghcr.io
+  id-token: write # se présenter à Azure sans mot de passe (OIDC)
+
+concurrency:
+  group: azure
+
+env:
+  IMAGE: ghcr.io/stephanie3004/assistant-alternance-rag:${{ github.sha }}
+
+jobs:
+  deployer:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier les réglages
+        env:
+          REGLAGES: ${{ vars.AZURE_CLIENT_ID && vars.AZURE_TENANT_ID && vars.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          test -n "$REGLAGES" || { echo "::error::Variables AZURE_... absentes : voir docs/azure.md, étape 2."; exit 1; }
+      - name: Construire et ranger l'image
+        env:
+          JETON: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$JETON" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build --label org.opencontainers.image.source=https://github.com/${{ github.repository }} -t "$IMAGE" .
+          docker push "$IMAGE"
+          docker logout ghcr.io
+      - name: Vérifier que l'image est publique
+        # Azure la télécharge sans compte. Au tout premier envoi, GitHub la range en privé.
+        run: |
+          docker manifest inspect "$IMAGE" > /dev/null || { echo "::error::Image privée : la rendre publique (docs/azure.md, étape 4), puis relancer."; exit 1; }
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Déployer
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          OFFRES_REELLES: ${{ vars.LLM_OFFRES_REELLES || 'non' }}
+        run: |
+          adresse=$(az deployment group create --resource-group altia --template-file infra/altia.bicep \
+            --parameters image="$IMAGE" llmApiKey="$LLM_API_KEY" offresReelles="$OFFRES_REELLES" \
+            --query properties.outputs.adresse.value -o tsv)
+          for i in $(seq 1 30); do
+            if curl -sf --max-time 20 "$adresse/_stcore/health"; then
+              echo; echo "Altia est en ligne : $adresse" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::L'application ne répond pas : $adresse"; exit 1
