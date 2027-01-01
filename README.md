@@ -470,7 +470,7 @@ $env:MODE_DEMO = "1"; .venv\Scripts\python -m streamlit run interface.py
 
 ## Déploiement sur Azure
 
-Préparé, pas encore en ligne. Le dossier [`infra/`](infra) décrit l'hébergement sur Azure Container Apps, et un workflow GitHub Actions le déploie sans mot de passe enregistré. Étapes et choix techniques : [docs/azure.md](docs/azure.md).
+La page de questions tourne aussi sur Azure : **https://altia.orangecoast-f9df8807.spaincentral.azurecontainerapps.io**. La première visite après une pause demande un peu de patience, le temps que l'application redémarre. Le dossier [`infra/`](infra) décrit l'hébergement sur Azure Container Apps, et un workflow GitHub Actions le déploie sans mot de passe enregistré. Étapes et choix techniques : [docs/azure.md](docs/azure.md).
 
 ## Données et conformité
 
