@@ -1,6 +1,6 @@
 # Mettre Altia sur Azure
 
-État : préparé, pas encore en ligne.
+En ligne : https://altia.orangecoast-f9df8807.spaincentral.azurecontainerapps.io
 
 La page de questions tourne dans un seul conteneur, sur Azure Container Apps. Sans visite, elle s'arrête ; à la visite suivante, elle redémarre, ce qui demande un peu de patience au premier visiteur.
 
@@ -19,6 +19,8 @@ La page de questions tourne dans un seul conteneur, sur Azure Container Apps. Sa
 4. **Déployer** : onglet *Actions*, « Déployer sur Azure », *Run workflow*. Si l'étape « Vérifier que l'image est publique » échoue, ouvrir *Packages*, `assistant-alternance-rag`, *Package settings*, rendre l'image publique, puis relancer.
 
 L'adresse du site s'affiche à la fin du déploiement.
+
+La démo répond sur les offres fictives. Pour les vraies offres, ajouter la variable `LLM_OFFRES_REELLES` avec la valeur `oui` (onglet *Variables*), puis relancer le déploiement.
 
 ## Choix techniques
 
