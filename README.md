@@ -16,7 +16,7 @@ Altia lit les offres d'alternance à ta place. Tu déposes ton CV (PDF ou Word),
 
 | | Comparer son CV | Poser une question |
 |---|---|---|
-| Où | [Page en ligne](https://stephanie3004.github.io/assistant-alternance-rag/), sans serveur (dossier [`site/`](site)) | [Démo en ligne](https://assistant-alternance.streamlit.app) (Streamlit, un clic pour la réveiller) |
+| Où | [Page en ligne](https://stephanie3004.github.io/assistant-alternance-rag/), sans serveur (dossier [`site/`](site)) | [Démo en ligne](https://altia.orangecoast-f9df8807.spaincentral.azurecontainerapps.io) (Azure, redémarre toute seule après une pause) |
 | Comment | JavaScript, calcul dans le navigateur | Recherche par le sens (e5, ChromaDB) puis réponse d'un LLM avec citations |
 | Vie privée | **Le CV n'est envoyé nulle part** | Seule la question est envoyée |
 | Tests | 22 tests Node | 148 tests Python |
@@ -441,7 +441,7 @@ La page Altia se publie sur GitHub Pages avec [un second fichier](.github/workfl
 
 ## Démo en ligne
 
-La démo est en ligne : **https://assistant-alternance.streamlit.app**. Au premier accès après un moment sans visite, Streamlit doit réveiller l'application : il suffit de cliquer sur le bouton proposé et d'attendre un peu.
+La démo principale est [sur Azure](#déploiement-sur-azure). Une copie reste sur Streamlit : **https://assistant-alternance.streamlit.app**. Au premier accès après un moment sans visite, Streamlit doit réveiller l'application : il suffit de cliquer sur le bouton proposé et d'attendre un peu.
 
 L'interface a un **mode démo** (`MODE_DEMO=1`) : elle fait tout elle-même, sans API, sur les offres de la page Altia (`site/offres.json`, 15 offres fictives dans le dépôt). C'est ce qui permet de la publier sur [Streamlit Community Cloud](https://streamlit.io/cloud), qui ne fait tourner que l'interface.
 
@@ -470,7 +470,7 @@ $env:MODE_DEMO = "1"; .venv\Scripts\python -m streamlit run interface.py
 
 ## Déploiement sur Azure
 
-La page de questions tourne aussi sur Azure : **https://altia.orangecoast-f9df8807.spaincentral.azurecontainerapps.io**. La première visite après une pause demande un peu de patience, le temps que l'application redémarre. Le dossier [`infra/`](infra) décrit l'hébergement sur Azure Container Apps, et un workflow GitHub Actions le déploie sans mot de passe enregistré. Étapes et choix techniques : [docs/azure.md](docs/azure.md).
+La page de questions tourne sur Azure, et c'est là que mène le bouton « Poser une question » de la page Altia : **https://altia.orangecoast-f9df8807.spaincentral.azurecontainerapps.io**. La première visite après une pause demande un peu de patience, le temps que l'application redémarre. Le dossier [`infra/`](infra) décrit l'hébergement sur Azure Container Apps, et un workflow GitHub Actions le déploie sans mot de passe enregistré. Étapes et choix techniques : [docs/azure.md](docs/azure.md).
 
 ## Données et conformité
 
